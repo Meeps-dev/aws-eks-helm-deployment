@@ -1,0 +1,60 @@
+DAY 101 — PLATFORM OPERATIONAL REVIEW
+Verified: Sat Nov 28 15:22:54 UTC 2026
+
+=== CLUSTER CONTEXT ===
+meeps-eks-helm-dev
+
+=== WORKER NODES ===
+NAME                                         STATUS   ROLES    AGE     VERSION
+ip-10-60-17-41.eu-west-2.compute.internal    Ready    <none>   2d17h   v1.36.5-eks-9adbfea
+ip-10-60-32-193.eu-west-2.compute.internal   Ready    <none>   2d17h   v1.36.5-eks-9adbfea
+
+=== HELM RELEASE ===
+NAME                        	NAMESPACE  	REVISION	UPDATED                             	STATUS  	CHART                             	APP VERSION
+aws-load-balancer-controller	kube-system	1       	2026-11-27 20:59:29.535352 +0100 WAT	deployed	aws-load-balancer-controller-3.6.3	v3.6.3     
+
+=== LOAD BALANCER CONTROLLER ===
+deployment "aws-load-balancer-controller" successfully rolled out
+NAME                           READY   UP-TO-DATE   AVAILABLE   AGE
+aws-load-balancer-controller   2/2     2            2           18h
+
+=== CONTROLLER PODS ===
+NAME                                           READY   STATUS    RESTARTS   AGE   IP             NODE                                         NOMINATED NODE   READINESS GATES
+aws-load-balancer-controller-897bcb4cc-42l4d   1/1     Running   0          18h   10.60.41.41    ip-10-60-32-193.eu-west-2.compute.internal   <none>           <none>
+aws-load-balancer-controller-897bcb4cc-97pkc   1/1     Running   0          18h   10.60.17.247   ip-10-60-17-41.eu-west-2.compute.internal    <none>           <none>
+
+=== INGRESS CLASS ===
+NAME   CONTROLLER            PARAMETERS   AGE
+alb    ingress.k8s.aws/alb   <none>       18h
+
+=== CONTROLLER CRDS ===
+albtargetcontrolconfigs.elbv2.k8s.aws                       2026-11-27T19:59:14Z
+ingressclassparams.elbv2.k8s.aws                            2026-11-27T19:59:14Z
+targetgroupbindings.elbv2.k8s.aws                           2026-11-27T19:59:14Z
+
+=== WEBHOOK ENDPOINTS ===
+NAME                                      ADDRESSTYPE   PORTS   ENDPOINTS                  AGE
+aws-load-balancer-webhook-service-dpf5h   IPv4          9443    10.60.41.41,10.60.17.247   18h
+
+=== POD IDENTITY AGENT ===
+daemon set "eks-pod-identity-agent" successfully rolled out
+
+=== SYSTEM DAEMONSETS ===
+NAME                     DESIRED   CURRENT   READY   UP-TO-DATE   AVAILABLE   NODE SELECTOR   AGE
+aws-node                 2         2         2       2            2           <none>          3d18h
+eks-pod-identity-agent   2         2         2       2            2           <none>          3d14h
+kube-proxy               2         2         2       2            2           <none>          3d14h
+
+=== SYSTEM PODS ===
+NAME                                           READY   STATUS    RESTARTS   AGE
+aws-load-balancer-controller-897bcb4cc-42l4d   1/1     Running   0          18h
+aws-load-balancer-controller-897bcb4cc-97pkc   1/1     Running   0          18h
+aws-node-cr5q9                                 2/2     Running   0          2d17h
+aws-node-tl5k8                                 2/2     Running   0          2d17h
+coredns-7f9cb89577-88htv                       1/1     Running   0          2d17h
+coredns-7f9cb89577-s5lct                       1/1     Running   0          2d17h
+eks-pod-identity-agent-n7sqk                   1/1     Running   0          2d17h
+eks-pod-identity-agent-ttrtx                   1/1     Running   0          2d17h
+kube-proxy-p7fln                               1/1     Running   0          2d17h
+kube-proxy-qbr6t                               1/1     Running   0          2d17h
+

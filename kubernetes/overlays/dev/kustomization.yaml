@@ -1,0 +1,27 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: meeps-dev
+
+resources:
+  - ../../base
+
+images:
+  - name: example.invalid/meeps-users-posts-api
+    digest: "sha256:242f5ed5b00375328d72896b117abed382ce664ecaa9a0f1dbc9177dd169df7f"
+
+labels:
+  - pairs:
+      environment: dev
+      app.kubernetes.io/part-of: meeps-platform
+      app.kubernetes.io/managed-by: Kustomize
+    includeTemplates: true
+    includeSelectors: false
+
+patches:
+  - path: deployment-patch.yaml
+
+  - path: ingress-patch.yaml
+    target:
+      kind: Ingress
+      name: meeps-api

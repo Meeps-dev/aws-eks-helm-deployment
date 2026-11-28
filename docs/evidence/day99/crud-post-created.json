@@ -1,0 +1,6 @@
+{
+    "id": 2,
+    "title": "Week 15 persistence post 5e74c0142547",
+    "content": "This post verifies PostgreSQL persistence after recreating the FastAPI container.",
+    "user_id": 1
+}

@@ -1,0 +1,108 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: app-pod-identity-validation
+  namespace: meeps-dev
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 180
+
+  template:
+    spec:
+      serviceAccountName: meeps-api
+      automountServiceAccountToken: false
+      restartPolicy: Never
+
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+
+      containers:
+        - name: identity-check
+          image: public.ecr.aws/aws-cli/aws-cli:2.27.41
+
+          env:
+            - name: HOME
+              value: /tmp
+            - name: AWS_DEFAULT_REGION
+              value: eu-west-2
+            - name: AWS_PAGER
+              value: ""
+            - name: AWS_EC2_METADATA_DISABLED
+              value: "true"
+            - name: AWS_SHARED_CREDENTIALS_FILE
+              value: /dev/null
+            - name: AWS_CONFIG_FILE
+              value: /dev/null
+
+          command:
+            - /bin/sh
+            - -ec
+            - |
+              test -n "$AWS_CONTAINER_CREDENTIALS_FULL_URI"
+              test -s "$AWS_CONTAINER_AUTHORIZATION_TOKEN_FILE"
+
+              test -z "${AWS_WEB_IDENTITY_TOKEN_FILE:-}"
+
+              echo "POD_IDENTITY_CREDENTIAL_INJECTION_PASSED"
+
+              CALLER="$(aws sts get-caller-identity \
+                --query Arn --output text)"
+
+              case "$CALLER" in
+                arn:aws:sts::*:assumed-role/meeps-eks-helm-dev-app-role/*)
+                  echo "EXPECTED_APPLICATION_ROLE_CONFIRMED"
+                  ;;
+                *)
+                  echo "UNEXPECTED_AWS_IDENTITY"
+                  exit 1
+                  ;;
+              esac
+
+              SECRET_NAME="$(aws secretsmanager describe-secret \
+                --secret-id meeps/eks-helm/dev/database \
+                --query Name --output text)"
+
+              test "$SECRET_NAME" = "meeps/eks-helm/dev/database"
+
+              echo "APPLICATION_SECRET_DESCRIBE_PASSED"
+
+              if aws secretsmanager list-secrets \
+                --no-paginate \
+                >/dev/null 2>/tmp/list-secrets.err
+              then
+                echo "SECURITY_FAILURE: unexpected ListSecrets permission"
+                exit 1
+              fi
+
+              grep -Eiq 'AccessDenied|not authorized' \
+                /tmp/list-secrets.err
+
+              echo "UNAUTHORIZED_SECRET_LISTING_DENIED"
+              echo "RUNTIME_POD_IDENTITY_PASSED"
+
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
+
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+
+          volumeMounts:
+            - name: temporary
+              mountPath: /tmp
+
+      volumes:
+        - name: temporary
+          emptyDir: {}

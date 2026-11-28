@@ -1,0 +1,56 @@
+environment: prod
+
+replicaCount: 3
+
+namespace:
+  create: true
+
+serviceAccount:
+  create: true
+  name: meeps-api
+
+secrets:
+  create: true
+  secretName: meeps/eks-helm/prod/database
+
+resources:
+  requests:
+    cpu: 250m
+    memory: 256Mi
+  limits:
+    cpu: "1"
+    memory: 1Gi
+
+ingress:
+  enabled: false
+  scheme: internet-facing
+  host: api.example.com
+
+  inboundCidrs:
+    - 203.0.113.0/24
+
+  tls:
+    enabled: true
+    certificateArn: ""
+
+pdb:
+  enabled: true
+  maxUnavailable: 1
+
+autoscaling:
+  enabled: true
+  minReplicas: 3
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 65
+
+networkPolicy:
+  enabled: true
+
+  # Illustrative subnet boundaries for this reference configuration.
+  ingressCidrs:
+    - 10.60.0.0/24
+    - 10.60.1.0/24
+
+  databaseCidrs:
+    - 10.60.48.0/24
+    - 10.60.49.0/24

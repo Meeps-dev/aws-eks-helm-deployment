@@ -1,0 +1,11 @@
+=== DUPLICATE USER ===
+HTTP status: 409
+{
+    "detail": "A user with this email already exists."
+}
+
+=== POST FOR MISSING USER ===
+HTTP status: 404
+{
+    "detail": "User not found"
+}

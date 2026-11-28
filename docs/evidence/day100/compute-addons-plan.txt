@@ -1,0 +1,49 @@
+DAY 100 — EKS COMPUTE AND MANAGED ADD-ONS PLAN
+
+Workload identity:    it's a security-hardened identity
+- EKS IAM OIDC provider: planned
+- VPC CNI IRSA role: planned
+- VPC CNI trust restricted to kube-system/aws-node
+- AmazonEKS_CNI_Policy on VPC CNI role: planned
+- AmazonEKS_CNI_Policy on EC2 node role: absent
+- EKS Pod Identity Agent: planned
+
+Managed nodes:
+- Node-group type: EKS managed node group
+- Subnets: two private EKS subnets
+- Initial nodes: 2
+- Minimum nodes: 1
+- Maximum nodes: 3
+- Capacity: On-Demand
+- Instance type: t3.medium
+- AMI family: Amazon Linux 2023 AMD64
+- SSH access: disabled
+- Public node IPs: disabled through private subnet design
+- Update maximum unavailable: 1
+
+Launch template:
+- Custom launch template: planned
+- Root storage: 30 GiB GP3
+- Root-volume encryption: enabled
+- Delete volume on termination: enabled
+- IMDSv2: required
+- Metadata hop limit: 2
+- Custom node Security Groups: absent
+
+Managed add-ons:
+- Amazon VPC CNI: pinned
+- CoreDNS: pinned
+- kube-proxy: pinned
+- EKS Pod Identity Agent: pinned
+- Self-managed core add-ons: disabled
+
+Terraform:
+- Managed resources to create: 42
+- Managed resources to change: 0
+- Managed resources to destroy: 0
+- RDS resources: absent
+- ALB resources: absent
+- Application workloads: absent
+- Terraform apply executed: no
+
+FINAL RESULT: EKS_COMPUTE_AND_ADDONS_PLAN_PASSED

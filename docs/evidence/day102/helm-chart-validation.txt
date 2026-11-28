@@ -1,0 +1,75 @@
+DAY 102 — APPLICATION HELM CHART VALIDATION
+Verified: Sat Nov 28 19:32:00 UTC 2026
+
+=== SOURCE REVISION ===
+16a856105b7479ecfc6cf4791eae983ed9487aea
+
+=== DEPLOYMENT IMAGE DIGEST ===
+sha256:242f5ed5b00375328d72896b117abed382ce664ecaa9a0f1dbc9177dd169df7f
+
+=== HELM VERSION ===
+v4.2.3+g43e8b7f
+
+=== HELM CHART STRUCTURE ===
+helm/meeps-api/.helmignore
+helm/meeps-api/Chart.yaml
+helm/meeps-api/README.md
+helm/meeps-api/templates/_helpers.tpl
+helm/meeps-api/templates/configmap.yaml
+helm/meeps-api/templates/deployment.yaml
+helm/meeps-api/templates/hpa.yaml
+helm/meeps-api/templates/ingress.yaml
+helm/meeps-api/templates/migration-job.yaml
+helm/meeps-api/templates/namespace.yaml
+helm/meeps-api/templates/networkpolicy.yaml
+helm/meeps-api/templates/NOTES.txt
+helm/meeps-api/templates/pdb.yaml
+helm/meeps-api/templates/secretproviderclass.yaml
+helm/meeps-api/templates/service.yaml
+helm/meeps-api/templates/serviceaccount.yaml
+helm/meeps-api/values-dev.yaml
+helm/meeps-api/values-prod.yaml
+helm/meeps-api/values.yaml
+
+=== DEVELOPMENT LINT ===
+==> Linting helm/meeps-api
+[INFO] Chart.yaml: icon is recommended
+
+1 chart(s) linted, 0 chart(s) failed
+
+=== PRODUCTION LINT ===
+==> Linting helm/meeps-api
+[INFO] Chart.yaml: icon is recommended
+
+1 chart(s) linted, 0 chart(s) failed
+
+=== dev RENDER INVENTORY ===
+   1 kind: ConfigMap
+   1 kind: Deployment
+   1 kind: PodDisruptionBudget
+   1 kind: Service
+
+=== dev-ingress RENDER INVENTORY ===
+   1 kind: ConfigMap
+   1 kind: Deployment
+   1 kind: Ingress
+   1 kind: PodDisruptionBudget
+   1 kind: Service
+
+=== prod RENDER INVENTORY ===
+   1 kind: ConfigMap
+   1 kind: Deployment
+   1 kind: HorizontalPodAutoscaler
+   1 kind: Ingress
+   1 kind: Namespace
+   1 kind: NetworkPolicy
+   1 kind: PodDisruptionBudget
+   1 kind: SecretProviderClass
+   1 kind: Service
+   1 kind: ServiceAccount
+
+=== migration RENDER INVENTORY ===
+   1 kind: ConfigMap
+   1 kind: Job
+
+Rendered evidence uses a redacted registry URI.

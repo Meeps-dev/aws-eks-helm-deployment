@@ -1,0 +1,101 @@
+clusterName: meeps-eks-helm-dev-eks
+region: eu-west-2
+
+# VPC ID is supplied dynamically from Terraform.
+vpcId: ""
+
+replicaCount: 2
+revisionHistoryLimit: 3
+
+image:
+  repository: public.ecr.aws/eks/aws-load-balancer-controller
+  tag: v3.6.3
+  pullPolicy: IfNotPresent
+
+serviceAccount:
+  create: false
+  name: aws-load-balancer-controller
+
+rbac:
+  create: true
+
+autoscaling:
+  enabled: false
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+podSecurityContext:
+  fsGroup: 65534
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  runAsNonRoot: true
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
+
+configureDefaultAffinity: true
+
+podDisruptionBudget:
+  maxUnavailable: 1
+
+updateStrategy:
+  type: RollingUpdate
+  rollingUpdate:
+    maxSurge: 1
+    maxUnavailable: 0
+
+ingressClass: alb
+createIngressClassResource: true
+
+ingressClassParams:
+  create: true
+
+ingressClassConfig:
+  default: false
+
+defaultTargetType: ip
+defaultLoadBalancerScheme: internal
+
+enablePodReadinessGateInject: true
+enableEndpointSlices: true
+enableServiceMutatorWebhook: false
+
+disableIngressClassAnnotation: true
+
+clusterSecretsPermissions:
+  allowAllSecrets: false
+
+enableShield: false
+enableWaf: false
+enableWafv2: true
+
+enableCertManager: false
+keepTLSSecret: true
+
+controllerConfig:
+  featureGates:
+    ALBGatewayAPI: false
+    NLBGatewayAPI: false
+    GatewayListenerSet: false
+
+logLevel: info
+
+defaultTags:
+  project: meeps-eks-helm
+  workstream: eks-helm
+  platform: eks
+  workload: users-posts-api
+  owner: meeps
+  environment: dev
+  managed-by: aws-load-balancer-controller
+  repository: aws-eks-helm-deployment

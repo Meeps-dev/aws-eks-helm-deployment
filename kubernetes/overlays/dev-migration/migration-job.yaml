@@ -1,0 +1,86 @@
+apiVersion: batch/v1
+kind: Job
+
+metadata:
+  name: meeps-api-migration
+
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 300
+
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: meeps-api
+        app.kubernetes.io/instance: meeps-api
+        app.kubernetes.io/component: migration
+
+    spec:
+      serviceAccountName: meeps-api
+      automountServiceAccountToken: false
+
+      restartPolicy: Never
+      terminationGracePeriodSeconds: 30
+
+      nodeSelector:
+        kubernetes.io/os: linux
+        kubernetes.io/arch: amd64
+
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+
+      containers:
+        - name: alembic
+          image: example.invalid/meeps-users-posts-api
+          imagePullPolicy: IfNotPresent
+
+          command:
+            - python
+            - -m
+            - alembic
+
+          args:
+            - upgrade
+            - head
+
+          envFrom:
+            - configMapRef:
+                name: meeps-api-config
+
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+
+          volumeMounts:
+            - name: application-secrets
+              mountPath: /mnt/secrets-store
+              readOnly: true
+
+            - name: temporary
+              mountPath: /tmp
+
+      volumes:
+        - name: application-secrets
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: meeps-api-database
+
+        - name: temporary
+          emptyDir: {}

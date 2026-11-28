@@ -1,0 +1,46 @@
+
+=== WORKING DIRECTORY ===
+/Users/user/aws-eks-helm-deployment/application
+
+=== PROJECT PYTHON VERSION ===
+3.12
+
+=== PYPROJECT PYTHON REQUIREMENT ===
+No explicit Python requirement found in pyproject.toml
+
+=== LOCAL PYTHON VERSION ===
+Python 3.13.14
+
+=== REQUIREMENT FILES ===
+-rw-r--r--@ 1 user  staff    51B Jul 30 19:52 requirements-dev.txt
+-rw-r--r--@ 1 user  staff   390B Aug 14 12:03 requirements.txt
+
+=== DOCKERFILE BASE IMAGE ===
+6:FROM python:${PYTHON_VERSION}-slim-bookworm AS builder
+31:FROM python:${PYTHON_VERSION}-slim-bookworm AS runtime
+62:USER app:app
+64:EXPOSE 8000
+72:CMD ["python", "-m", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+
+=== API ROUTES ===
+app/main.py:11:@app.get("/")
+app/main.py:16:@app.get("/health")
+app/routers/posts.py:21:@router.post("/users/{user_id}", response_model=PostResponse)
+app/routers/posts.py:34:@router.get("/users/{user_id}", response_model=list[PostResponse])
+app/routers/users.py:21:@router.post("/", response_model=UserResponse)
+app/routers/users.py:40:@router.get("/", response_model=list[UserResponse])
+
+=== HEALTH AND READINESS REFERENCES ===
+app/main.py:16:@app.get("/health")
+
+=== ALEMBIC CONFIGURATION ===
+alembic.ini: PRESENT
+alembic directory: PRESENT
+
+=== ALEMBIC MIGRATION FILES ===
+alembic/versions/5b41ee61cc77_.py
+alembic/versions/5d615fbb68ce_create_users_and_posts.py
+alembic/versions/8a9f3c2d1e70_repair_users_posts_schema.py
+
+=== ALEMBIC REVISION CHAIN ===
+No migration revision metadata found

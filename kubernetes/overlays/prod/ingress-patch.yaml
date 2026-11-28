@@ -1,0 +1,23 @@
+- op: replace
+  path: /spec/rules/0/host
+  value: api.example.com
+
+- op: replace
+  path: /metadata/annotations/alb.ingress.kubernetes.io~1scheme
+  value: internet-facing
+
+- op: replace
+  path: /metadata/annotations/alb.ingress.kubernetes.io~1listen-ports
+  value: '[{"HTTP":80},{"HTTPS":443}]'
+
+- op: add
+  path: /metadata/annotations/alb.ingress.kubernetes.io~1ssl-redirect
+  value: "443"
+
+- op: add
+  path: /metadata/annotations/alb.ingress.kubernetes.io~1ssl-policy
+  value: ELBSecurityPolicy-TLS13-1-2-2021-06
+
+- op: add
+  path: /metadata/annotations/alb.ingress.kubernetes.io~1inbound-cidrs
+  value: "203.0.113.0/24"

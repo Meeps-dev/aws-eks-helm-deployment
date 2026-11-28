@@ -1,0 +1,15 @@
+{{- if and .Values.deployment.enabled .Values.migration.enabled }}
+{{- fail "Enable either the application Deployment or the initial migration phase, not both" }}
+{{- end }}
+apiVersion: v1
+kind: ConfigMap
+
+metadata:
+  name: {{ include "meeps-api.fullname" . }}-config
+  namespace: {{ .Release.Namespace }}
+
+  labels:
+    {{- include "meeps-api.labels" . | nindent 4 }}
+
+data:
+  DATABASE_SECRET_FILE: {{ printf "%s/%s" .Values.secrets.mountPath .Values.secrets.fileName | quote }}

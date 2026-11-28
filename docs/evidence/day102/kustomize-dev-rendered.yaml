@@ -1,0 +1,221 @@
+apiVersion: v1
+data:
+  DATABASE_SECRET_FILE: /mnt/secrets-store/database.json
+kind: ConfigMap
+metadata:
+  labels:
+    app.kubernetes.io/managed-by: Kustomize
+    app.kubernetes.io/part-of: meeps-platform
+    environment: dev
+  name: meeps-api-config-hfmf6th4b7
+  namespace: meeps-dev
+---
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app.kubernetes.io/managed-by: Kustomize
+    app.kubernetes.io/part-of: meeps-platform
+    environment: dev
+  name: meeps-api
+  namespace: meeps-dev
+spec:
+  ports:
+  - name: http
+    port: 80
+    protocol: TCP
+    targetPort: http
+  selector:
+    app.kubernetes.io/component: api
+    app.kubernetes.io/instance: meeps-api
+    app.kubernetes.io/name: meeps-api
+  type: ClusterIP
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app.kubernetes.io/managed-by: Kustomize
+    app.kubernetes.io/part-of: meeps-platform
+    environment: dev
+  name: meeps-api
+  namespace: meeps-dev
+spec:
+  minReadySeconds: 5
+  progressDeadlineSeconds: 600
+  replicas: 2
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app.kubernetes.io/component: api
+      app.kubernetes.io/instance: meeps-api
+      app.kubernetes.io/name: meeps-api
+  strategy:
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/component: api
+        app.kubernetes.io/instance: meeps-api
+        app.kubernetes.io/managed-by: Kustomize
+        app.kubernetes.io/name: meeps-api
+        app.kubernetes.io/part-of: meeps-platform
+        environment: dev
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - args:
+        - app.main:app
+        - --host
+        - 0.0.0.0
+        - --port
+        - "8000"
+        - --timeout-graceful-shutdown
+        - "30"
+        command:
+        - python
+        - -m
+        - uvicorn
+        envFrom:
+        - configMapRef:
+            name: meeps-api-config-hfmf6th4b7
+        image: example.invalid/meeps-users-posts-api@sha256:242f5ed5b00375328d72896b117abed382ce664ecaa9a0f1dbc9177dd169df7f
+        imagePullPolicy: IfNotPresent
+        livenessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /health
+            port: http
+          periodSeconds: 10
+          timeoutSeconds: 2
+        name: api
+        ports:
+        - containerPort: 8000
+          name: http
+          protocol: TCP
+        readinessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /ready
+            port: http
+          periodSeconds: 5
+          timeoutSeconds: 3
+        resources:
+          limits:
+            cpu: 500m
+            memory: 512Mi
+          requests:
+            cpu: 100m
+            memory: 128Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          readOnlyRootFilesystem: true
+        startupProbe:
+          failureThreshold: 30
+          httpGet:
+            path: /health
+            port: http
+          periodSeconds: 2
+          timeoutSeconds: 2
+        volumeMounts:
+        - mountPath: /mnt/secrets-store
+          name: application-secrets
+          readOnly: true
+        - mountPath: /tmp
+          name: temporary
+      nodeSelector:
+        kubernetes.io/arch: amd64
+        kubernetes.io/os: linux
+      securityContext:
+        runAsGroup: 10001
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      serviceAccountName: meeps-api
+      terminationGracePeriodSeconds: 45
+      topologySpreadConstraints:
+      - labelSelector:
+          matchLabels:
+            app.kubernetes.io/component: api
+            app.kubernetes.io/instance: meeps-api
+            app.kubernetes.io/name: meeps-api
+        maxSkew: 1
+        topologyKey: topology.kubernetes.io/zone
+        whenUnsatisfiable: ScheduleAnyway
+      - labelSelector:
+          matchLabels:
+            app.kubernetes.io/component: api
+            app.kubernetes.io/instance: meeps-api
+            app.kubernetes.io/name: meeps-api
+        maxSkew: 1
+        topologyKey: kubernetes.io/hostname
+        whenUnsatisfiable: ScheduleAnyway
+      volumes:
+      - csi:
+          driver: secrets-store.csi.k8s.io
+          readOnly: true
+          volumeAttributes:
+            secretProviderClass: meeps-api-database
+        name: application-secrets
+      - emptyDir: {}
+        name: temporary
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  labels:
+    app.kubernetes.io/managed-by: Kustomize
+    app.kubernetes.io/part-of: meeps-platform
+    environment: dev
+  name: meeps-api
+  namespace: meeps-dev
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/component: api
+      app.kubernetes.io/instance: meeps-api
+      app.kubernetes.io/name: meeps-api
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    alb.ingress.kubernetes.io/backend-protocol: HTTP
+    alb.ingress.kubernetes.io/healthcheck-interval-seconds: "15"
+    alb.ingress.kubernetes.io/healthcheck-path: /ready
+    alb.ingress.kubernetes.io/healthcheck-port: traffic-port
+    alb.ingress.kubernetes.io/healthcheck-timeout-seconds: "5"
+    alb.ingress.kubernetes.io/healthy-threshold-count: "2"
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP":80}]'
+    alb.ingress.kubernetes.io/scheme: internal
+    alb.ingress.kubernetes.io/success-codes: "200"
+    alb.ingress.kubernetes.io/target-group-attributes: deregistration_delay.timeout_seconds=30
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/unhealthy-threshold-count: "2"
+  labels:
+    app.kubernetes.io/managed-by: Kustomize
+    app.kubernetes.io/part-of: meeps-platform
+    environment: dev
+  name: meeps-api
+  namespace: meeps-dev
+spec:
+  ingressClassName: alb
+  rules:
+  - host: api.dev.example.com
+    http:
+      paths:
+      - backend:
+          service:
+            name: meeps-api
+            port:
+              number: 80
+        path: /
+        pathType: Prefix

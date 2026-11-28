@@ -1,0 +1,68 @@
+DAY 101 — AWS LOAD BALANCER CONTROLLER INSTALLATION
+Verified: Fri Nov 27 20:22:06 UTC 2026
+
+=== HELM RELEASE ===
+NAME                        	NAMESPACE  	REVISION	UPDATED                             	STATUS  	CHART                             	APP VERSION
+aws-load-balancer-controller	kube-system	1       	2026-11-27 20:59:29.535352 +0100 WAT	deployed	aws-load-balancer-controller-3.6.3	v3.6.3     
+
+=== CONTROLLER DEPLOYMENT ===
+NAME                           READY   UP-TO-DATE   AVAILABLE   AGE
+aws-load-balancer-controller   2/2     2            2           22m
+
+=== CONTROLLER PODS ===
+NAME                                           READY   STATUS    RESTARTS   AGE   IP             NODE                                         NOMINATED NODE   READINESS GATES
+aws-load-balancer-controller-897bcb4cc-42l4d   1/1     Running   0          22m   10.60.41.41    ip-10-60-32-193.eu-west-2.compute.internal   <none>           <none>
+aws-load-balancer-controller-897bcb4cc-97pkc   1/1     Running   0          22m   10.60.17.247   ip-10-60-17-41.eu-west-2.compute.internal    <none>           <none>
+
+=== INGRESS CLASS ===
+NAME   CONTROLLER            PARAMETERS   AGE
+alb    ingress.k8s.aws/alb   <none>       22m
+
+=== CONTROLLER CRDS ===
+albtargetcontrolconfigs.elbv2.k8s.aws           2026-11-27T19:59:14Z
+ingressclassparams.elbv2.k8s.aws                2026-11-27T19:59:14Z
+targetgroupbindings.elbv2.k8s.aws               2026-11-27T19:59:14Z
+
+=== WEBHOOK SERVICE ===
+NAME                                TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)   AGE
+aws-load-balancer-webhook-service   ClusterIP   172.20.58.171   <none>        443/TCP   23m
+
+=== CONTROLLER LOG EXCERPT ===
+[pod/aws-load-balancer-controller-897bcb4cc-97pkc/aws-load-balancer-controller] {"level":"info","ts":"2026-11-27T20:00:04Z","logger":"setup","msg":"starting collect top talkers"}
+[pod/aws-load-balancer-controller-897bcb4cc-97pkc/aws-load-balancer-controller] {"level":"info","ts":"2026-11-27T20:00:04Z","logger":"controller-runtime.metrics","msg":"Starting metrics server"}
+[pod/aws-load-balancer-controller-897bcb4cc-97pkc/aws-load-balancer-controller] {"level":"info","ts":"2026-11-27T20:00:04Z","msg":"starting server","name":"health probe","addr":"[::]:61779"}
+[pod/aws-load-balancer-controller-897bcb4cc-97pkc/aws-load-balancer-controller] {"level":"info","ts":"2026-11-27T20:00:04Z","logger":"controller-runtime.metrics","msg":"Serving metrics server","bindAddress":":8080","secure":false}
+[pod/aws-load-balancer-controller-897bcb4cc-97pkc/aws-load-balancer-controller] {"level":"info","ts":"2026-11-27T20:00:04Z","logger":"controller-runtime.webhook","msg":"Starting webhook server"}
+[pod/aws-load-balancer-controller-897bcb4cc-97pkc/aws-load-balancer-controller] {"level":"info","ts":"2026-11-27T20:00:04Z","logger":"controller-runtime.certwatcher","msg":"Updated current TLS certificate","cert":"/tmp/k8s-webhook-server/serving-certs/tls.crt","key":"/tmp/k8s-webhook-server/serving-certs/tls.key"}
+[pod/aws-load-balancer-controller-897bcb4cc-97pkc/aws-load-balancer-controller] {"level":"info","ts":"2026-11-27T20:00:04Z","logger":"controller-runtime.webhook","msg":"Serving webhook server","host":"","port":9443}
+[pod/aws-load-balancer-controller-897bcb4cc-97pkc/aws-load-balancer-controller] {"level":"info","ts":"2026-11-27T20:00:04Z","logger":"controller-runtime.certwatcher","msg":"Starting certificate poll+watcher","cert":"/tmp/k8s-webhook-server/serving-certs/tls.crt","key":"/tmp/k8s-webhook-server/serving-certs/tls.key","interval":10}
+[pod/aws-load-balancer-controller-897bcb4cc-97pkc/aws-load-balancer-controller] {"level":"info","ts":"2026-11-27T20:00:04Z","msg":"Attempting to acquire leader lease...","lock":"kube-system/aws-load-balancer-controller-leader"}
+[pod/aws-load-balancer-controller-897bcb4cc-97pkc/aws-load-balancer-controller] {"level":"info","ts":"2026-11-27T20:00:04Z","msg":"Successfully acquired lease","lock":"kube-system/aws-load-balancer-controller-leader"}
+[pod/aws-load-balancer-controller-897bcb4cc-97pkc/aws-load-balancer-controller] {"level":"info","ts":"2026-11-27T20:00:04Z","msg":"Starting EventSource","controller":"ingress","source":"kind source: *v1.IngressClass"}
+[pod/aws-load-balancer-controller-897bcb4cc-97pkc/aws-load-balancer-controller] {"level":"info","ts":"2026-11-27T20:00:04Z","msg":"Starting EventSource","controller":"ingress","source":"channel source: 0x1f0b0189f8f0"}
+[pod/aws-load-balancer-controller-897bcb4cc-97pkc/aws-load-balancer-controller] {"level":"info","ts":"2026-11-27T20:00:04Z","msg":"Starting EventSource","controller":"ingress","source":"kind source: *v1.Ingress"}
+[pod/aws-load-balancer-controller-897bcb4cc-97pkc/aws-load-balancer-controller] {"level":"info","ts":"2026-11-27T20:00:04Z","msg":"Starting EventSource","controller":"targetGroupBinding","controllerGroup":"elbv2.k8s.aws","controllerKind":"TargetGroupBinding","source":"*k8s.TypedInformer[*sigs.k8s.io/aws-load-balancer-controller/v3/pkg/k8s.PodInfo]"}
+[pod/aws-load-balancer-controller-897bcb4cc-97pkc/aws-load-balancer-controller] {"level":"info","ts":"2026-11-27T20:00:04Z","msg":"Starting EventSource","controller":"ingress","source":"kind source: *v1.Service"}
+[pod/aws-load-balancer-controller-897bcb4cc-97pkc/aws-load-balancer-controller] {"level":"info","ts":"2026-11-27T20:00:04Z","msg":"Starting EventSource","controller":"ingress","source":"channel source: 0x1f0b0189f9d0"}
+[pod/aws-load-balancer-controller-897bcb4cc-97pkc/aws-load-balancer-controller] {"level":"info","ts":"2026-11-27T20:00:04Z","msg":"Starting EventSource","controller":"targetGroupBinding","controllerGroup":"elbv2.k8s.aws","controllerKind":"TargetGroupBinding","source":"kind source: *v1.Service"}
+[pod/aws-load-balancer-controller-897bcb4cc-97pkc/aws-load-balancer-controller] {"level":"info","ts":"2026-11-27T20:00:04Z","msg":"Starting EventSource","controller":"ingress","source":"channel source: 0x1f0b0189f960"}
+[pod/aws-load-balancer-controller-897bcb4cc-97pkc/aws-load-balancer-controller] {"level":"info","ts":"2026-11-27T20:00:04Z","msg":"Starting EventSource","controller":"service","source":"kind source: *v1.Service"}
+[pod/aws-load-balancer-controller-897bcb4cc-97pkc/aws-load-balancer-controller] {"level":"info","ts":"2026-11-27T20:00:04Z","msg":"Starting EventSource","controller":"targetGroupBinding","controllerGroup":"elbv2.k8s.aws","controllerKind":"TargetGroupBinding","source":"kind source: *v1.EndpointSlice"}
+[pod/aws-load-balancer-controller-897bcb4cc-97pkc/aws-load-balancer-controller] {"level":"info","ts":"2026-11-27T20:00:04Z","msg":"Starting EventSource","controller":"ingress","source":"channel source: 0x1f0b0189fa40"}
+[pod/aws-load-balancer-controller-897bcb4cc-97pkc/aws-load-balancer-controller] {"level":"info","ts":"2026-11-27T20:00:04Z","msg":"Starting EventSource","controller":"ingress","source":"kind source: *v1beta1.IngressClassParams"}
+[pod/aws-load-balancer-controller-897bcb4cc-97pkc/aws-load-balancer-controller] {"level":"info","ts":"2026-11-27T20:00:04Z","msg":"Starting EventSource","controller":"targetGroupBinding","controllerGroup":"elbv2.k8s.aws","controllerKind":"TargetGroupBinding","source":"kind source: *v1.Node"}
+[pod/aws-load-balancer-controller-897bcb4cc-97pkc/aws-load-balancer-controller] {"level":"info","ts":"2026-11-27T20:00:04Z","msg":"Starting EventSource","controller":"targetGroupBinding","controllerGroup":"elbv2.k8s.aws","controllerKind":"TargetGroupBinding","source":"kind source: *v1beta1.TargetGroupBinding"}
+[pod/aws-load-balancer-controller-897bcb4cc-97pkc/aws-load-balancer-controller] {"level":"info","ts":"2026-11-27T20:00:04Z","msg":"Starting Controller","controller":"service"}
+[pod/aws-load-balancer-controller-897bcb4cc-97pkc/aws-load-balancer-controller] {"level":"info","ts":"2026-11-27T20:00:04Z","msg":"Starting workers","controller":"service","worker count":3}
+[pod/aws-load-balancer-controller-897bcb4cc-97pkc/aws-load-balancer-controller] {"level":"info","ts":"2026-11-27T20:00:04Z","msg":"Starting Controller","controller":"ingress"}
+[pod/aws-load-balancer-controller-897bcb4cc-97pkc/aws-load-balancer-controller] {"level":"info","ts":"2026-11-27T20:00:04Z","msg":"Starting workers","controller":"ingress","worker count":3}
+[pod/aws-load-balancer-controller-897bcb4cc-97pkc/aws-load-balancer-controller] {"level":"info","ts":"2026-11-27T20:00:04Z","msg":"Starting Controller","controller":"targetGroupBinding","controllerGroup":"elbv2.k8s.aws","controllerKind":"TargetGroupBinding"}
+[pod/aws-load-balancer-controller-897bcb4cc-97pkc/aws-load-balancer-controller] {"level":"info","ts":"2026-11-27T20:00:04Z","msg":"Starting workers","controller":"targetGroupBinding","controllerGroup":"elbv2.k8s.aws","controllerKind":"TargetGroupBinding","worker count":3}
+
+IAM authentication error scan: passed
+
+=== RUNTIME IRSA ===
+EXPECTED_IRSA_ROLE_CONFIRMED
+EC2_READ_ACCESS_PASSED
+ELB_READ_ACCESS_PASSED
+RUNTIME_IRSA_AUTHENTICATION_PASSED

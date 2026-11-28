@@ -1,0 +1,8 @@
+              List of relations
+ Schema |      Name       | Type  |   Owner   
+--------+-----------------+-------+-----------
+ public | alembic_version | table | meeps_app
+ public | posts           | table | meeps_app
+ public | users           | table | meeps_app
+(3 rows)
+

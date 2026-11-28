@@ -1,0 +1,139 @@
+
+=== ACTIVE PYTHON RUNTIME ===
+Python 3.13.14
+/Users/user/aws-eks-helm-deployment/application/.venv/bin/python
+Executable: /Users/user/aws-eks-helm-deployment/application/.venv/bin/python
+Full version: 3.13.14 (main, Jun 10 2026, 12:24:04) [Clang 17.0.0 (clang-1700.6.4.2)]
+
+=== PYTHON TARGET FILE ===
+3.12
+
+=== FINAL PYTEST RESULT ===
+............                                                             [100%]
+=============================== warnings summary ===============================
+.venv/lib/python3.13/site-packages/fastapi/testclient.py:1
+  /Users/user/aws-eks-helm-deployment/application/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+12 passed, 1 warning in 1.42s
+
+=== CONFTEST CHANGE ===
+diff --git a/application/tests/conftest.py b/application/tests/conftest.py
+index 22edb89..a52f33a 100644
+--- a/application/tests/conftest.py
++++ b/application/tests/conftest.py
+@@ -1,3 +1,7 @@
++import os
++
++os.environ.setdefault("DATABASE_URL", "sqlite:///./test.db")
++
+ from app.database import Base, engine
+ 
+ 
+
+=== MAIN APPLICATION ===
+from fastapi import FastAPI
+
+from app.routers import posts, users
+
+app = FastAPI()
+
+app.include_router(users.router)
+app.include_router(posts.router)
+
+
+@app.get("/")
+def root():
+    return {"status": "API is running"}
+
+
+@app.get("/health")
+def health():
+    return {"status": "healthy"}
+
+=== DATABASE CONFIGURATION ===
+from sqlalchemy import create_engine
+from sqlalchemy.orm import declarative_base, sessionmaker
+
+from app.config import settings
+
+engine = create_engine(settings.DATABASE_URL)
+
+
+SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+
+Base = declarative_base()
+
+=== DATABASE SETTINGS REFERENCES ===
+app/config.py:14:        database_url = os.getenv("DATABASE_URL")
+app/config.py:17:            raise RuntimeError("DATABASE_URL environment variable is required.")
+app/config.py:19:        self.DATABASE_URL: str = database_url
+app/database.py:1:from sqlalchemy import create_engine
+app/database.py:11:Base = declarative_base()
+app/database.py:2:from sqlalchemy.orm import declarative_base, sessionmaker
+app/database.py:6:engine = create_engine(settings.DATABASE_URL)
+app/database.py:9:SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+app/models/post.py:4:from app.database import Base
+app/models/post.py:7:class Post(Base):
+app/models/user.py:4:from app.database import Base
+app/models/user.py:7:class User(Base):
+app/schemas/post.py:1:from pydantic import BaseModel, ConfigDict
+app/schemas/post.py:4:class PostCreate(BaseModel):
+app/schemas/post.py:9:class PostResponse(BaseModel):
+app/schemas/user.py:1:from pydantic import BaseModel, ConfigDict
+app/schemas/user.py:4:class UserCreate(BaseModel):
+app/schemas/user.py:9:class UserResponse(BaseModel):
+tests/conftest.py:10:    # Import models so that Base.metadata is aware of them
+tests/conftest.py:14:    Base.metadata.create_all(bind=engine)
+tests/conftest.py:3:os.environ.setdefault("DATABASE_URL", "sqlite:///./test.db")
+tests/conftest.py:5:from app.database import Base, engine
+tests/test_alembic_config.py:13:    env["DATABASE_URL"] = "postgresql://example:p%40ss%25word@127.0.0.1:5432/example"
+tests/test_alembic_config.py:32:    assert make_url(env["DATABASE_URL"]).password == "p@ss%word"
+tests/test_config.py:11:        monkeypatch.setenv("DATABASE_URL", database_url)
+tests/test_config.py:15:        match="DATABASE_URL environment variable is required",
+tests/test_config.py:22:    monkeypatch.setenv("DATABASE_URL", database_url)
+tests/test_config.py:24:    assert Settings().DATABASE_URL == database_url
+tests/test_config.py:9:        monkeypatch.delenv("DATABASE_URL", raising=False)
+
+=== ALEMBIC REVISION METADATA ===
+
+=== ALEMBIC HEADS ===
+8a9f3c2d1e70 (head)
+
+=== ALEMBIC HISTORY ===
+5b41ee61cc77 -> 8a9f3c2d1e70 (head), repair the users and posts schema
+5d615fbb68ce -> 5b41ee61cc77, preserve the users and posts schema
+<base> -> 5d615fbb68ce, create users and posts
+
+=== COMPOSE SERVICES ===
+time="2026-11-20T17:43:48+01:00" level=warning msg="The \"POSTGRES_USER\" variable is not set. Defaulting to a blank string."
+time="2026-11-20T17:43:48+01:00" level=warning msg="The \"POSTGRES_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-11-20T17:43:48+01:00" level=warning msg="The \"POSTGRES_DB\" variable is not set. Defaulting to a blank string."
+time="2026-11-20T17:43:48+01:00" level=warning msg="The \"POSTGRES_USER\" variable is not set. Defaulting to a blank string."
+time="2026-11-20T17:43:48+01:00" level=warning msg="The \"POSTGRES_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-11-20T17:43:48+01:00" level=warning msg="The \"POSTGRES_DB\" variable is not set. Defaulting to a blank string."
+time="2026-11-20T17:43:48+01:00" level=warning msg="The \"POSTGRES_USER\" variable is not set. Defaulting to a blank string."
+time="2026-11-20T17:43:48+01:00" level=warning msg="The \"POSTGRES_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-11-20T17:43:48+01:00" level=warning msg="The \"POSTGRES_DB\" variable is not set. Defaulting to a blank string."
+time="2026-11-20T17:43:48+01:00" level=warning msg="The \"POSTGRES_USER\" variable is not set. Defaulting to a blank string."
+time="2026-11-20T17:43:48+01:00" level=warning msg="The \"POSTGRES_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-11-20T17:43:48+01:00" level=warning msg="The \"POSTGRES_DB\" variable is not set. Defaulting to a blank string."
+db
+migrate
+api
+
+=== COMPOSE VALIDATION ===
+time="2026-11-20T17:43:48+01:00" level=warning msg="The \"POSTGRES_USER\" variable is not set. Defaulting to a blank string."
+time="2026-11-20T17:43:48+01:00" level=warning msg="The \"POSTGRES_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-11-20T17:43:48+01:00" level=warning msg="The \"POSTGRES_DB\" variable is not set. Defaulting to a blank string."
+time="2026-11-20T17:43:48+01:00" level=warning msg="The \"POSTGRES_DB\" variable is not set. Defaulting to a blank string."
+time="2026-11-20T17:43:48+01:00" level=warning msg="The \"POSTGRES_USER\" variable is not set. Defaulting to a blank string."
+time="2026-11-20T17:43:48+01:00" level=warning msg="The \"POSTGRES_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-11-20T17:43:48+01:00" level=warning msg="The \"POSTGRES_USER\" variable is not set. Defaulting to a blank string."
+time="2026-11-20T17:43:48+01:00" level=warning msg="The \"POSTGRES_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-11-20T17:43:48+01:00" level=warning msg="The \"POSTGRES_DB\" variable is not set. Defaulting to a blank string."
+time="2026-11-20T17:43:48+01:00" level=warning msg="The \"POSTGRES_USER\" variable is not set. Defaulting to a blank string."
+time="2026-11-20T17:43:48+01:00" level=warning msg="The \"POSTGRES_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-11-20T17:43:48+01:00" level=warning msg="The \"POSTGRES_DB\" variable is not set. Defaulting to a blank string."
+COMPOSE_CONFIGURATION_VALID

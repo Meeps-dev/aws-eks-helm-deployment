@@ -1,0 +1,52 @@
+DAY 100 — EKS IAM AND CONTROL-PLANE PLAN
+
+IAM:
+- EKS control-plane role: planned
+- AmazonEKSClusterPolicy: planned
+- Managed-node role: planned
+- AmazonEKSWorkerNodePolicy: planned
+- AmazonEC2ContainerRegistryPullOnly: planned
+- AmazonEKS_CNI_Policy on node role: absent
+- Application permissions on node role: absent
+- Dedicated cluster-administrator role: planned
+- Administrator AWS permission: eks:DescribeCluster only
+- Administrator trust restricted to approved principal
+
+EKS:
+- Kubernetes version: 1.36
+- Support policy: STANDARD
+- Authentication mode: API
+- Bootstrap creator administration: disabled
+- EKS administrator access entry: planned
+- AmazonEKSClusterAdminPolicy association: planned
+- Self-managed default add-ons: disabled
+- Deletion protection: disabled
+
+Endpoint:
+- Private API endpoint: enabled
+- Public API endpoint: enabled
+- Public endpoint access: restricted to approved IPv4 /32
+- Public internet CIDR 0.0.0.0/0: absent
+
+Networking:
+- Control-plane network interfaces use private EKS subnets
+- EKS-managed cluster Security Group: expected
+- Kubernetes Service CIDR: 172.20.0.0/16
+
+Logging:
+- API server: enabled
+- Audit: enabled
+- Authenticator: enabled
+- Controller manager: enabled
+- Scheduler: enabled
+- CloudWatch retention: 3 days
+
+Terraform:
+- Managed resources to create: 33
+- Managed resources to change: 0
+- Managed resources to destroy: 0
+- Node group resources: absent
+- Managed add-on resources: absent
+- Terraform apply executed: no
+
+FINAL RESULT: EKS_CONTROL_PLANE_PLAN_PASSED

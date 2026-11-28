@@ -1,0 +1,8 @@
+=== DATABASE OUTAGE ===
+Health HTTP status: 200
+Health response:
+{"status":"healthy"}
+
+Readiness HTTP status: 503
+Readiness response:
+{"detail":"Database unavailable"}

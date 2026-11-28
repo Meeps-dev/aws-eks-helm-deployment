@@ -1,0 +1,28 @@
+Reading the applied Terraform state...
+Checking Kubernetes node registration and readiness...
+Inspecting the registered EC2 instances...
+Expected instance types from Terraform: t3.small
+NODE 1 (i-0a46b58d16585f6a1)
+  Instance type: t3.small
+  Availability Zone: eu-west-2a
+  Private EKS subnet: verified
+  Public IP: absent
+  SSH key: absent
+  IMDSv2: required
+  Metadata hop limit: 1
+  Root storage: encrypted 30 GiB GP3
+  Delete on termination: enabled
+  Instance and volume tags: verified
+NODE 2 (i-00ba321653b30fd3a)
+  Instance type: t3.small
+  Availability Zone: eu-west-2b
+  Private EKS subnet: verified
+  Public IP: absent
+  SSH key: absent
+  IMDSv2: required
+  Metadata hop limit: 1
+  Root storage: encrypted 30 GiB GP3
+  Delete on termination: enabled
+  Instance and volume tags: verified
+
+NODE_SECURITY_VALIDATION_PASSED

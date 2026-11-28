@@ -1,0 +1,41 @@
+DAY 102 — KUSTOMIZE VALIDATION
+Verified: Sat Nov 28 20:34:55 UTC 2026
+
+=== KUSTOMIZE VERSION ===
+v5.8.1
+
+=== IMMUTABLE IMAGE DIGEST ===
+sha256:242f5ed5b00375328d72896b117abed382ce664ecaa9a0f1dbc9177dd169df7f
+
+=== DIRECTORY STRUCTURE ===
+kubernetes/base/config/kustomization.yaml
+kubernetes/base/deployment.yaml
+kubernetes/base/ingress.yaml
+kubernetes/base/kustomization.yaml
+kubernetes/base/pdb.yaml
+kubernetes/base/README.md
+kubernetes/base/service.yaml
+kubernetes/overlays/dev-migration/kustomization.yaml
+kubernetes/overlays/dev-migration/migration-job.yaml
+kubernetes/overlays/dev/deployment-patch.yaml
+kubernetes/overlays/dev/ingress-patch.yaml
+kubernetes/overlays/dev/kustomization.yaml
+kubernetes/overlays/prod/deployment-patch.yaml
+kubernetes/overlays/prod/hpa.yaml
+kubernetes/overlays/prod/ingress-patch.yaml
+kubernetes/overlays/prod/kustomization.yaml
+kubernetes/overlays/prod/namespace.yaml
+kubernetes/overlays/prod/networkpolicy.yaml
+kubernetes/overlays/prod/secretproviderclass.yaml
+kubernetes/overlays/prod/serviceaccount.yaml
+
+=== VALIDATION RESULTS ===
+dev: 5 resources — PASSED
+prod: 10 resources — PASSED
+dev-migration: 2 resources — PASSED
+KUSTOMIZE_RESOURCE_INVENTORY_PASSED
+KUSTOMIZE_IMMUTABLE_IMAGES_PASSED
+KUSTOMIZE_CONFIGMAP_REFERENCES_PASSED
+KUSTOMIZE_SECURITY_CONFIGURATION_PASSED
+KUSTOMIZE_ENVIRONMENT_SEPARATION_PASSED
+ALL_KUSTOMIZE_VALIDATIONS_PASSED

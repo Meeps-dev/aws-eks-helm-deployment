@@ -1,0 +1,3 @@
+NAME                           IMAGE                                    COMMAND                  SERVICE   CREATED              STATUS                        PORTS
+meeps-week15-preflight-api-1   meeps-users-posts-api:week15-preflight   "python -m uvicorn a…"   api       About a minute ago   Up About a minute (healthy)   127.0.0.1:8000->8000/tcp
+meeps-week15-preflight-db-1    postgres:15                              "docker-entrypoint.s…"   db        42 minutes ago       Up 22 minutes (healthy)       5432/tcp

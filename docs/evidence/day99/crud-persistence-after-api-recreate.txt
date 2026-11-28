@@ -1,0 +1,5 @@
+POSTGRES_PERSISTENCE_AFTER_API_RECREATE_PASSED
+Persisted user ID: 1
+Persisted user email: week15-5e74c0142547@example.com
+Persisted post ID: 2
+Persisted post title: Week 15 persistence post 5e74c0142547

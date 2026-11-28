@@ -1,0 +1,52 @@
+DAY 101 — APPLICATION POD IDENTITY
+Verified: Fri Nov 27 21:19:13 UTC 2026
+
+=== TERRAFORM PLAN ===
+module.application_pod_identity.aws_eks_pod_identity_association.application ['create']
+module.application_pod_identity.aws_iam_policy.secret_access ['create']
+module.application_pod_identity.aws_iam_role.this ['create']
+module.application_pod_identity.aws_iam_role_policy_attachment.secret_access ['create']
+module.application_pod_identity.aws_secretsmanager_secret.database ['create']
+
+RESOURCE_CREATES=5
+RESOURCE_UPDATES=0
+RESOURCE_DESTROYS=0
+APPLICATION_IDENTITY_PLAN_PASSED
+
+=== TERRAFORM APPLY ===
+Apply complete! Resources: 5 added, 0 changed, 0 destroyed.
+
+=== APPLICATION IDENTITY ===
+POD_IDENTITY_ASSOCIATION_PASSED
+APPLICATION_ROLE_TRUST_PASSED
+EXACT_SECRET_ARN_PERMISSION_PASSED
+APPLICATION_SECRET_METADATA_PASSED
+APPLICATION_SERVICEACCOUNT_PASSED
+NODE_ROLE_PERMISSION_ISOLATION_PASSED
+APPLICATION_IDENTITY_CONFIGURATION_PASSED
+
+=== LEAST PRIVILEGE ===
+APPLICATION_SECRET: secretsmanager:DeleteSecret: implicitDeny
+APPLICATION_SECRET: secretsmanager:DescribeSecret: allowed
+APPLICATION_SECRET: secretsmanager:GetSecretValue: allowed
+APPLICATION_SECRET: secretsmanager:PutSecretValue: implicitDeny
+UNRELATED_SECRET: secretsmanager:DeleteSecret: implicitDeny
+UNRELATED_SECRET: secretsmanager:DescribeSecret: implicitDeny
+UNRELATED_SECRET: secretsmanager:GetSecretValue: implicitDeny
+UNRELATED_SECRET: secretsmanager:PutSecretValue: implicitDeny
+LEAST_PRIVILEGE_SIMULATION_PASSED
+
+=== RUNTIME VALIDATION ===
+POD_IDENTITY_CREDENTIAL_INJECTION_PASSED
+EXPECTED_APPLICATION_ROLE_CONFIRMED
+APPLICATION_SECRET_DESCRIBE_PASSED
+UNAUTHORIZED_SECRET_LISTING_DENIED
+RUNTIME_POD_IDENTITY_PASSED
+
+=== APPLICATION SERVICEACCOUNT ===
+NAME        AGE
+meeps-api   33m
+
+=== POD IDENTITY AGENT ===
+NAME                     DESIRED   CURRENT   READY   UP-TO-DATE   AVAILABLE   NODE SELECTOR   AGE
+eks-pod-identity-agent   2         2         2       2            2           <none>          2d20h

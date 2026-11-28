@@ -1,0 +1,14 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+
+metadata:
+  name: meeps-api
+
+spec:
+  maxUnavailable: 1
+
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: meeps-api
+      app.kubernetes.io/instance: meeps-api
+      app.kubernetes.io/component: api

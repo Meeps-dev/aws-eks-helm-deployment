@@ -1,0 +1,68 @@
+aws_region = "eu-west-2"
+
+project     = "meeps-eks-helm"
+workstream  = "eks-helm"
+platform    = "eks"
+workload    = "users-posts-api"
+environment = "dev"
+owner       = "meeps"
+repository  = "aws-eks-helm-deployment"
+
+additional_tags = {}
+
+# Network
+vpc_cidr = "10.60.0.0/16"
+
+availability_zones = [
+  "eu-west-2a",
+  "eu-west-2b",
+]
+
+public_subnet_cidrs = [
+  "10.60.0.0/24",
+  "10.60.1.0/24",
+]
+
+private_eks_subnet_cidrs = [
+  "10.60.16.0/20",
+  "10.60.32.0/20",
+]
+
+private_rds_subnet_cidrs = [
+  "10.60.48.0/24",
+  "10.60.49.0/24",
+]
+
+ecr_repository_name = "meeps-users-posts-api"
+
+# EKS endpoint and administrator settings
+#
+# Put real values only in the ignored local.auto.tfvars.json file.
+cluster_admin_trusted_principal_arn = "arn:aws:iam::123456789012:user/example-administrator"
+
+cluster_endpoint_public_access_cidrs = [
+  "203.0.113.10/32",
+]
+
+kubernetes_service_ipv4_cidr    = "172.20.0.0/16"
+control_plane_log_retention_days = 3
+
+# EKS managed compute
+node_instance_types = [
+  "t3.small",
+]
+
+node_ami_type      = "AL2023_x86_64_STANDARD"
+node_capacity_type = "ON_DEMAND"
+
+node_desired_size = 2
+node_min_size     = 1
+node_max_size     = 3
+
+node_root_volume_size = 30
+
+node_labels = {
+  environment = "dev"
+  workload    = "general"
+  capacity    = "on-demand"
+}
