@@ -7,7 +7,6 @@ from sqlalchemy.exc import SQLAlchemyError
 from app.database import engine
 from app.routers import posts, users
 
-
 logger = logging.getLogger(__name__)
 
 app = FastAPI(

@@ -3,7 +3,6 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app import main as main_module
 
-
 client = TestClient(main_module.app)
 
 
