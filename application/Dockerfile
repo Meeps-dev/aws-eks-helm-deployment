@@ -1,9 +1,15 @@
 ARG PYTHON_VERSION=3.12
 
+FROM python:${PYTHON_VERSION}-slim-trixie AS base
+
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/*
+
 # ---------------------------------------------------------
 # Stage 1: Build Python dependencies in an isolated venv
 # ---------------------------------------------------------
-FROM python:${PYTHON_VERSION}-slim-bookworm AS builder
+FROM base AS builder
 
 ENV PIP_DISABLE_PIP_VERSION_CHECK=1 \
     PIP_NO_CACHE_DIR=1 \
@@ -28,7 +34,7 @@ RUN python -m pip install \
 # ---------------------------------------------------------
 # Stage 2: Minimal production runtime image
 # ---------------------------------------------------------
-FROM python:${PYTHON_VERSION}-slim-bookworm AS runtime
+FROM base AS runtime
 
 ARG APP_UID=10001
 ARG APP_GID=10001
