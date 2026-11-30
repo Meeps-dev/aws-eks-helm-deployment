@@ -19,15 +19,27 @@
 ## Helm owns
 
 - The live `meeps-api` Kubernetes release
-- ServiceAccount
 - ConfigMap
 - Deployment
 - ClusterIP Service
 - Ingress
 - Migration Job
-- SecretProviderClass
 - PodDisruptionBudget
 - Optional autoscaling resources
+
+The chart is in `helm/meeps-api/`. Development values reuse the existing
+platform namespace, ServiceAccount and SecretProviderClass. The chart can
+create those resources when explicitly enabled, as in the production
+reference values.
+
+## Platform manifests provide
+
+- Development namespace and application ServiceAccount in
+  `kubernetes/platform/application-identity/`
+- Development SecretProviderClass in `kubernetes/platform/secrets/`
+- Platform integration validation Pods in `kubernetes/platform/tests/`
+
+These shared prerequisites remain separate from application packaging.
 
 ## Kustomize owns
 
@@ -35,6 +47,10 @@
 - Development overlay
 - Production-reference overlay
 - Manifest rendering and validation
+
+The alternative application package is in the top-level `kustomize/`, with
+reusable resources under `base/` and environment configuration under
+`overlays/`.
 
 Kustomize will not apply resources that conflict with the live Helm release.
 

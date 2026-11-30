@@ -37,6 +37,9 @@ volumeMounts:
   - name: application-secrets
     mountPath: {{ .Values.secrets.mountPath | quote }}
     readOnly: true
+  - name: rds-ca
+    mountPath: /mnt/rds-ca
+    readOnly: true
   - name: temporary
     mountPath: /tmp
 {{- end -}}
@@ -48,6 +51,9 @@ volumeMounts:
     readOnly: true
     volumeAttributes:
       secretProviderClass: {{ .Values.secrets.providerClassName | quote }}
+- name: rds-ca
+  configMap:
+    name: meeps-rds-ca
 - name: temporary
   emptyDir: {}
 {{- end -}}

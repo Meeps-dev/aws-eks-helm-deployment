@@ -1,0 +1,14 @@
+DAY 103 — PRIVATE RDS VALIDATION
+Identifier: meeps-eks-helm-dev-postgres
+Engine: 15.20
+Instance class: db.t4g.micro
+Database status: available
+Storage encrypted: True
+Storage GiB: 20
+Publicly accessible: False
+Backup retention: 1
+Multi-AZ: False
+Private database subnets: verified
+PostgreSQL security group restriction: verified
+RDS-managed administrator secret: present
+PRIVATE_RDS_INFRASTRUCTURE_VALIDATION_PASSED

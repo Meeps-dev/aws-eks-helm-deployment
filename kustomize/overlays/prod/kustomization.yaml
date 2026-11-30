@@ -13,7 +13,7 @@ resources:
 
 images:
   - name: example.invalid/meeps-users-posts-api
-    digest: "sha256:242f5ed5b00375328d72896b117abed382ce664ecaa9a0f1dbc9177dd169df7f"
+    digest: "sha256:a9018e771053d94b2882737aa57418436ca9247183ec55badddef46da33be0a4"
 
 labels:
   - pairs:

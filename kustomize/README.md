@@ -5,6 +5,10 @@
 Demonstrates declarative Kubernetes application configuration
 using reusable bases and environment overlays.
 
+This top-level package contains `base/` and `overlays/`. Shared platform
+prerequisites are in [kubernetes/platform](../kubernetes/platform/), and the
+live application release uses the [Helm chart](../helm/meeps-api/).
+
 ## Base
 
 Contains shared application configuration, Deployment,
@@ -47,10 +51,10 @@ Never apply the Kustomize overlays over a Helm-managed release.
 
 ## Validation
 
-Render using:
+Render from the repository root using:
 
-    kubectl kustomize kubernetes/overlays/dev
-    kubectl kustomize kubernetes/overlays/prod
-    kubectl kustomize kubernetes/overlays/dev-migration
+    kubectl kustomize kustomize/overlays/dev
+    kubectl kustomize kustomize/overlays/prod
+    kubectl kustomize kustomize/overlays/dev-migration
 
 Rendering does not create Kubernetes or AWS resources.

@@ -82,12 +82,12 @@ echo "HELM_RENDER_PASSED"
 echo
 echo "=== KUSTOMIZE RENDERING ==="
 
-kubectl kustomize kubernetes/base \
+kubectl kustomize kustomize/base \
   > "$REVIEW_DIR/base.yaml"
 
 for OVERLAY in dev prod dev-migration
 do
-  kubectl kustomize "kubernetes/overlays/$OVERLAY" \
+  kubectl kustomize "kustomize/overlays/$OVERLAY" \
     > "$REVIEW_DIR/$OVERLAY.yaml"
 
   echo "RENDER_PASSED: $OVERLAY"

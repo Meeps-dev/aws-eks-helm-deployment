@@ -137,6 +137,9 @@ spec:
               mountPath: /mnt/secrets-store
               readOnly: true
 
+            - name: rds-ca
+              mountPath: /mnt/rds-ca
+              readOnly: true
             - name: temporary
               mountPath: /tmp
 
@@ -148,5 +151,8 @@ spec:
             volumeAttributes:
               secretProviderClass: meeps-api-database
 
+        - name: rds-ca #encrypt database connections with RDS CA certificate
+          configMap:   
+            name: meeps-rds-ca
         - name: temporary
           emptyDir: {}

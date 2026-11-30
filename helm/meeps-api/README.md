@@ -22,13 +22,15 @@ a deployable registry address.
 ## Ownership
 
 Development reuses the existing namespace, ServiceAccount
-and SecretProviderClass created by the platform configuration.
+and SecretProviderClass supplied by the
+[platform manifests](../../kubernetes/platform/).
 
 Helm owns the application Deployment, ConfigMap, Service,
 Ingress, migration Job, PDB and optional scaling policies.
 
-Kustomize is an alternative configuration method and must
-not manage the same live resources simultaneously.
+The [Kustomize package](../../kustomize/README.md) is an alternative
+configuration method and must not manage the same live resources
+simultaneously.
 
 ## Security
 
