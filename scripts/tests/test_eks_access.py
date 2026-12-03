@@ -16,7 +16,7 @@ SPEC.loader.exec_module(ACCESS)
 
 ADDRESS = "module.eks_control_plane.aws_eks_cluster.this"
 CLUSTER_NAME = "meeps-eks-helm-dev-eks"
-ARN = f"arn:aws:eks:eu-west-2:256748318717:cluster/{CLUSTER_NAME}"
+ARN = f"arn:aws:eks:eu-north-1:753833838884:cluster/{CLUSTER_NAME}"
 OLD_CIDR = "102.88.111.163/32"
 NEW_CIDR = "102.88.101.77/32"
 OTHER_CIDR = "1.1.1.1/32"
@@ -27,8 +27,8 @@ def cluster_values(cidrs):
         "arn": ARN,
         "name": CLUSTER_NAME,
         "id": CLUSTER_NAME,
-        "region": "eu-west-2",
-        "role_arn": "arn:aws:iam::256748318717:role/meeps-eks-helm-dev-cluster-role",
+        "region": "eu-north-1",
+        "role_arn": "arn:aws:iam::753833838884:role/meeps-eks-helm-dev-cluster-role",
         "version": "1.36",
         "tags": {"Name": CLUSTER_NAME, "purpose": "kubernetes-control-plane"},
         "vpc_config": [{
@@ -154,7 +154,7 @@ class EndpointPlanSafetyTests(unittest.TestCase):
     def test_rejects_wrong_cluster_identity(self):
         for side in ("before", "after"):
             for field, value in [
-                ("arn", ARN.replace("256748318717", "123456789012")),
+                ("arn", ARN.replace("753833838884", "123456789012")),
                 ("name", "another-cluster"),
                 ("region", "us-east-1"),
             ]:
@@ -181,7 +181,7 @@ class EndpointPlanSafetyTests(unittest.TestCase):
         for field, value in [
             ("version", "1.37"),
             ("tags", {"purpose": "different"}),
-            ("role_arn", "arn:aws:iam::256748318717:role/another-role"),
+            ("role_arn", "arn:aws:iam::753833838884:role/another-role"),
         ]:
             with self.subTest(field=field):
                 self.plan = safe_plan()
@@ -334,7 +334,7 @@ class ManagedCidrRecoveryTests(unittest.TestCase):
 
     def test_foreign_cluster_marker_cannot_remove_configured_peers(self):
         configured = [OTHER_CIDR, OLD_CIDR]
-        marker = {"cluster_arn": ARN.replace("256748318717", "123456789012"),
+        marker = {"cluster_arn": ARN.replace("753833838884", "123456789012"),
                   "cidr": OLD_CIDR, "pending_cidr": OTHER_CIDR}
         previous = ACCESS.previous_managed_cidr(configured, marker, ARN)
         self.assertIsNone(previous)
@@ -354,7 +354,7 @@ class ManagedCidrRecoveryTests(unittest.TestCase):
 class ClientPreflightTests(unittest.TestCase):
     def project_config(self):
         return {"clusters": [{"name": ARN, "cluster": {
-            "server": "https://project.eu-west-2.eks.amazonaws.com",
+            "server": "https://project.eu-north-1.eks.amazonaws.com",
         }}]}
 
     def test_offline_commands_do_not_read_kubeconfig(self):
@@ -396,8 +396,8 @@ class ClientPreflightTests(unittest.TestCase):
         configurations = [
             {"clusters": [{"name": "local-kind", "cluster": {"server": "https://127.0.0.1:6443"}}]},
             {"clusters": [{"name": ARN.replace(CLUSTER_NAME, "another-cluster")}]},
-            {"clusters": [{"name": ARN.replace("eu-west-2", "us-east-1")}]},
-            {"clusters": [{"name": ARN.replace("256748318717", "123456789012")}]},
+            {"clusters": [{"name": ARN.replace("eu-north-1", "us-east-1")}]},
+            {"clusters": [{"name": ARN.replace("753833838884", "123456789012")}]},
             {"clusters": []},
         ]
         for config in configurations:

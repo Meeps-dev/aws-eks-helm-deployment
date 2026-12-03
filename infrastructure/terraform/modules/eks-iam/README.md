@@ -1,5 +1,9 @@
 # EKS IAM Module
 
+Current project target: AWS `753833838884` / Stockholm (`eu-north-1`).
+This module is shared source; actual IDs and status come from the selected
+private destination root. See [the naming standard](../../../../docs/standards/eks-helm-naming-and-tags.md).
+
 Creates IAM roles required by the EKS environment.
 
 ## Cluster role

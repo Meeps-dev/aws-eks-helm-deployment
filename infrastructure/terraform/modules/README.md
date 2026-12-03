@@ -1,15 +1,24 @@
-# Terraform Modules
+# Terraform modules
 
-Reusable AWS infrastructure modules will be added here for:
+- These modules are shared infrastructure source. The selected destination is
+tracked in `scripts/eks-target.json`: account `753833838884`, Stockholm
+(`eu-north-1`). The private destination working root and S3 backend are separate
+from the retained original environment configuration.
 
-- Network and subnet architecture - VPC,route,subnet,nat,internet,alb,cidr,dns,port,http e.t.c
+| Module | Responsibility |
+| --- | --- |
+| `network` | VPC, public/private/isolated subnets, routes, NAT and subnet discovery tags |
+| `eks-iam` | Control-plane, worker and administrator IAM roles |
+| `eks-control-plane` | EKS endpoint, access entries and control-plane logging |
+| `eks-compute` | Private managed nodes, OIDC, CNI identity and core add-ons |
+| `application-pod-identity` | Application secret metadata and Pod Identity for `users-posts-sa` |
+| `aws-load-balancer-controller` | Controller IRSA role and policy |
+| `rds` | Private PostgreSQL, subnet group and restricted security group |
 
-- ECR
-- EKS
-- IAM and workload identity
-- Private RDS
-- AWS Secrets Manager
+- Terraform owns AWS infrastructure and managed add-ons. The
+`helm/users-posts-chart/` application chart owns release `users-posts-dev` and its
+Kubernetes resources. The controller owns application ALBs. Do not create the
+same resource in multiple ownership systems.
 
-Terraform owns AWS infrastructure.
-
-Terraform does not own the live Helm application release or controller-created application load balancer resources.
+- See [ownership boundaries](../../../docs/architecture/ownership-boundaries.md)
+and [current names](../../../docs/standards/eks-helm-naming-and-tags.md).

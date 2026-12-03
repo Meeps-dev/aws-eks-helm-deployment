@@ -1,5 +1,5 @@
 clusterName: meeps-eks-helm-dev-eks
-region: eu-west-2
+region: eu-north-1
 
 # VPC ID is supplied dynamically from Terraform.
 vpcId: ""

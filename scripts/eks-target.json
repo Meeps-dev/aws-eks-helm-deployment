@@ -1,0 +1,10 @@
+{
+  "account_id": "753833838884",
+  "region": "eu-north-1",
+  "profile": "meeps-753833838884",
+  "cluster_name": "meeps-eks-helm-dev-eks",
+  "context": "users-posts-app-stockholm",
+  "terraform_root": ".migration/753833838884-eu-north-1/infrastructure/terraform/environments/dev",
+  "kubeconfig": ".migration/753833838884-eu-north-1/kubeconfig",
+  "ca_file": "/mnt/rds-ca/eu-north-1-bundle.pem"
+}

@@ -1,4 +1,5 @@
-aws_region = "eu-west-2"
+aws_region              = "eu-north-1"
+expected_aws_account_id = "753833838884"
 
 project     = "meeps-eks-helm"
 workstream  = "eks-helm"
@@ -14,8 +15,8 @@ additional_tags = {}
 vpc_cidr = "10.60.0.0/16"
 
 availability_zones = [
-  "eu-west-2a",
-  "eu-west-2b",
+  "eu-north-1a",
+  "eu-north-1b",
 ]
 
 public_subnet_cidrs = [
@@ -33,7 +34,7 @@ private_rds_subnet_cidrs = [
   "10.60.49.0/24",
 ]
 
-ecr_repository_name = "meeps-users-posts-api"
+ecr_repository_name = "users-posts-app"
 
 # EKS endpoint and administrator settings
 #

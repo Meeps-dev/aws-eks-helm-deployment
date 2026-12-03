@@ -1,74 +1,78 @@
-## A reusable environment-loading script
+# Source this file to restore and verify the configured destination context.
 
-#!/usr/bin/env bash
-
-REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-
-export AWS_REGION="eu-west-2"
-export AWS_DEFAULT_REGION="$AWS_REGION"
-export AWS_PAGER=""
-
-export PROJECT="meeps-eks-helm"
-export NAME_PREFIX="meeps-eks-helm-dev"
-
-export CLUSTER_NAME="${NAME_PREFIX}-eks"
-export LBC_ROLE_NAME="${NAME_PREFIX}-lbc-role"
-export LBC_POLICY_NAME="${NAME_PREFIX}-lbc-policy"
-
-export TF_ROOT="$REPO_ROOT/infrastructure/terraform/environments/dev"
-export KUBECONFIG="$REPO_ROOT/kubeconfig-eks-helm"
-
-export LBC_HELM_DIR="$REPO_ROOT/helm/platform/aws-load-balancer-controller"
-
-cd "$REPO_ROOT"
-
-source "$LBC_HELM_DIR/versions.env"
-
-export LBC_CHART_VERSION
-export LBC_APP_VERSION
-
-export VPC_ID="$(
-  terraform -chdir="$TF_ROOT" output -json network |
-    python3 -c 'import json,sys; print(json.load(sys.stdin)["vpc_id"])'
-)"
-
-export LBC_ROLE_ARN="$(
-  aws iam get-role \
-    --role-name "$LBC_ROLE_NAME" \
-    --query 'Role.Arn' \
-    --output text
-)"
-
-AWS_ENDPOINT="$(
-  aws eks describe-cluster \
-    --name "$CLUSTER_NAME" \
-    --query 'cluster.endpoint' \
-    --output text
-)"
-
-KUBE_ENDPOINT="$(
-  kubectl config view --minify \
-    -o jsonpath='{.clusters[0].cluster.server}'
-)"
-
-if [[ -z "$AWS_ENDPOINT" || "$AWS_ENDPOINT" != "$KUBE_ENDPOINT" ]]; then
-  echo "STOP: Kubernetes endpoint mismatch"
+if [ -n "${ZSH_VERSION:-}" ]; then
+  _meeps_context_file="${(%):-%x}"
+elif [ -n "${BASH_VERSION:-}" ]; then
+  _meeps_context_file="${BASH_SOURCE[0]}"
+else
+  printf '%s\n' 'Source scripts/load-eks-context.sh from Bash or zsh.' >&2
   return 1
 fi
 
-if [[ "$(kubectl config current-context)" != "meeps-eks-helm-dev" ]]; then
-  echo "STOP: Incorrect Kubernetes context"
+_meeps_load_context() {
+  local project_root exports
+  project_root="$(cd "$(dirname "$_meeps_context_file")/.." && pwd)" || return 1
+  . "$project_root/scripts/eks-env.sh" || return 1
+  . "$LBC_HELM_DIR/versions.env" || return 1
+  export LBC_CHART_VERSION LBC_APP_VERSION
+  exports="$(command python3 - "$project_root" <<'PY'
+import json
+import os
+from pathlib import Path
+import re
+import shlex
+import subprocess
+import sys
+
+root = Path(sys.argv[1])
+account = os.environ['MEEPS_EKS_EXPECTED_ACCOUNT']
+region = os.environ['AWS_REGION']
+cluster_name = os.environ['CLUSTER_NAME']
+expected_arn = f'arn:aws:eks:{region}:{account}:cluster/{cluster_name}'
+
+def read(command):
+    result = subprocess.run(command, capture_output=True, text=True, timeout=180)
+    if result.returncode:
+        raise RuntimeError(f'{command[0]} verification failed; check credentials or connectivity')
+    return json.loads(result.stdout)
+
+def aws(*args):
+    return read(['aws', *args, '--profile', os.environ['AWS_PROFILE'], '--region', region,
+                 '--output', 'json', '--no-cli-pager', '--cli-connect-timeout', '10', '--cli-read-timeout', '20'])
+
+try:
+    if aws('sts', 'get-caller-identity')['Account'] != account:
+        raise RuntimeError('AWS credentials do not match the configured destination account')
+    outputs = read(['terraform', '-chdir=' + os.environ['TF_ROOT'], 'output', '-json'])
+    cluster = aws('eks', 'describe-cluster', '--name', cluster_name)['cluster']
+    config = read(['kubectl', '--kubeconfig', os.environ['KUBECONFIG'], 'config', 'view', '--minify', '-o', 'json'])
+    if (outputs['eks_cluster']['value']['arn'] != expected_arn or cluster['arn'] != expected_arn
+            or len(config.get('clusters', [])) != 1
+            or config['clusters'][0]['name'] != expected_arn
+            or config['clusters'][0]['cluster']['server'] != cluster['endpoint']):
+        raise RuntimeError('AWS, Terraform state and kubeconfig must identify the same destination cluster')
+    vpc = outputs['network']['value']['vpc_id']
+    role = outputs['load_balancer_controller']['value']['role_arn']
+    expected_role = f"arn:aws:iam::{account}:role/{os.environ['LBC_ROLE_NAME']}"
+    if not re.fullmatch(r'vpc-[0-9a-f]+', vpc) or role != expected_role:
+        raise RuntimeError('Controller metadata does not match the configured destination')
+    for key, value in {'VPC_ID': vpc, 'LBC_ROLE_ARN': role,
+                       'AWS_ENDPOINT': cluster['endpoint'], 'KUBE_ENDPOINT': cluster['endpoint']}.items():
+        print(f'export {key}={shlex.quote(value)}')
+except (RuntimeError, KeyError, TypeError, ValueError, subprocess.SubprocessError) as exc:
+    print(f'EKS context verification failed: {exc}', file=sys.stderr)
+    sys.exit(1)
+PY
+)" || return 1
+  eval "$exports"
+  printf '%s\n' 'EKS_CONTEXT_LOADED'
+}
+
+if _meeps_load_context; then
+  unset -f _meeps_load_context
+  unset _meeps_context_file
+else
+  unset -f _meeps_load_context
+  unset _meeps_context_file
   return 1
 fi
-
-if [[ "$VPC_ID" != vpc-* ]]; then
-  echo "STOP: Invalid VPC identifier"
-  return 1
-fi
-
-if [[ "$LBC_ROLE_ARN" != arn:aws:iam::*:role/meeps-eks-helm-dev-lbc-role ]]; then
-  echo "STOP: Invalid controller role ARN"
-  return 1
-fi
-
-echo "EKS_CONTEXT_LOADED"

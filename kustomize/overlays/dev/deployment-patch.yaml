@@ -2,7 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 
 metadata:
-  name: meeps-api
+  name: users-posts-api
 
 spec:
   replicas: 2

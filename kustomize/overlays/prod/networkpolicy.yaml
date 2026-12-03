@@ -2,13 +2,13 @@ apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 
 metadata:
-  name: meeps-api
+  name: users-posts-netpol
 
 spec:
   podSelector:
     matchLabels:
-      app.kubernetes.io/name: meeps-api
-      app.kubernetes.io/instance: meeps-api
+      app.kubernetes.io/name: users-posts-chart
+      app.kubernetes.io/instance: users-posts-prod
       app.kubernetes.io/component: api
 
   policyTypes:

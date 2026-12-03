@@ -1,66 +1,62 @@
-# EKS and Helm Cost and Cleanup Plan
+# EKS cost and cleanup plan
 
-## Fixed cluster cost
+The current source target is account `753833838884` in Stockholm (`eu-north-1`).
+Load it with `source scripts/eks-env.sh`; verify account and state ownership
+before any destructive plan. A naming update is not a teardown instruction.
 
-Amazon EKS standard-support control plane pricing:
+## Cost model
 
-```text
-$0.10 per cluster-hour
-$2.40 per 24 hours
+The project's recorded standard-support EKS planning rate is $0.10 per
+cluster-hour, or $2.40 per 24 hours. See [EKS pricing](https://aws.amazon.com/eks/pricing/)
+and check current regional prices before extending the lab. Worker instances,
+NAT, RDS, storage, IPv4, ALB and transfer are additional usage. Credits and Free
+plan duration do not make this entire stack continuously free.
 
-Extended-support clusters must not be used for this development project.
-Variable cost centres
-Resource	Planned development configuration	Cleanup trigger
-EKS control plane	Kubernetes 1.36, standard support	Delete after final evidence
-Managed node group	Two t3.small On-Demand nodes (2 GiB RAM each)	Delete with cluster
-EBS root volumes	One per worker node	Delete with nodes
-NAT Gateway	One temporary gateway	Delete immediately after lab
-Elastic IP	Attached to NAT Gateway	Release after NAT deletion
-ALB	Controller-created	Delete before cluster
-Target groups/listeners	Controller-created	Delete with Ingress
-RDS PostgreSQL	Private, cost-controlled development instance	Delete after persistence proof
-CloudWatch Logs	Short retention	Delete or expire
-ECR	Immutable image tags with lifecycle policy	Retain only required images
-Public IPv4	ALB/NAT-related usage	Removed with resources
-Data transfer	Usage dependent	Minimise test traffic
+| Resource | Development configuration | Cleanup consideration |
+| --- | --- | --- |
+| EKS control plane | Kubernetes 1.36, standard support | Remove after required evidence is preserved |
+| Managed nodes | Two private `t3.small` On-Demand nodes | Removed with node group |
+| EBS | Encrypted 30 GiB GP3 roots | Verify deletion with instances |
+| NAT and Elastic IP | One zonal NAT for the lab | Delete/release when no longer required |
+| Optional ALB | Controller-created from Ingress | Remove while controller and EKS still run |
+| RDS PostgreSQL | Private Single-AZ development database | Verify an independent backup before deletion |
+| Logs | Short control-plane retention | Review retained log groups |
+| ECR | Immutable images; untagged lifecycle cleanup | Retain required rollout/rollback digests |
+| Transfer and IPv4 | Usage dependent | Check remaining addresses and traffic charges |
 
+One NAT gateway and a Single-AZ database are development cost decisions. A
+permanent environment needs an availability design matched to its requirements.
+The previous [budget verification](aws-budget-verification.md) is historical;
+confirm destination spend/notification settings independently.
 
-Cost-aware development exceptions
-This development architecture uses one NAT Gateway to reduce short-lived lab cost.
+## Before provisioning or extending the lab
 
-This is not zone-independent. A permanent production environment should use one NAT Gateway per Availability Zone or an approved VPC endpoint and egress strategy.
+Verify the destination identity, backend ownership and locking, reviewed plan,
+current budget controls, endpoint `/32` restriction, Kubernetes support status,
+backup needs and available time for cleanup. Do not upgrade an account plan or
+change billing limits as an incidental fix for a failed deployment operation.
 
-The RDS subnet group spans two Availability Zones, but the development database may remain Single-AZ. Permanent production should use Multi-AZ where the reliability requirement justifies the cost.
-Creation gate
-Before terraform apply:
-- Remote state must be working.
-- Terraform plan must be reviewed.
-- AWS Budget notifications must be active.
-- Public EKS endpoint CIDR must be restricted.
-- Kubernetes version must be in standard support.
-- Teardown commands must be documented.
-- Sufficient time must remain to complete and destroy the lab.
-Teardown order
-1. Save required evidence.
-2. Uninstall the Helm application release.
-3. Delete Kubernetes Ingress resources.
-4. Wait for the AWS Load Balancer Controller to delete the ALB.
-5. Verify listeners, target groups and controller Security Groups are gone.
-6. Remove controller and secret-provider Kubernetes resources.
-7. Delete Pod Identity associations and workload IAM bindings.
-8. Run terraform plan -destroy.
-9. Review the destruction plan.
-10. Run terraform destroy.
-11. Confirm removal of:
-    - EKS cluster
-    - Managed node group
-    - EC2 instances
-    - ALB and target groups
-    - NAT Gateway and Elastic IP
-    - RDS
-    - temporary IAM roles
-    - CloudWatch log groups
-    - orphaned ENIs
-12. Review Billing and Cost Explorer.
-Absolute rule
-Never delete the EKS cluster before Kubernetes-created ALB resources have been removed and verified.
+## Reviewed teardown order
+
+1. Preserve evidence, required application data and a verified database backup.
+2. Identify the actual installed application release and any enabled Ingress.
+   The approved names are release `users-posts-dev` and Ingress
+   `users-posts-ingress`; historical captures can show older names.
+3. Remove application ingress through its Kubernetes/Helm owner. Keep the
+   `aws-load-balancer-controller` release and cluster running until the ALB,
+   listeners, target groups and controller-generated security groups are gone.
+4. Remove the application release and any completed `users-posts-schema` release
+   after confirming which resources each release owns.
+5. Remove controller/platform resources and workload identity bindings in their
+   documented ownership order. Review the destination-only Terraform destroy
+   plan, including the private database's snapshot and backup settings.
+6. Apply destruction only after reviewing that exact plan. Verify EKS, nodes,
+   instances, NAT, addresses, RDS, temporary roles, log groups and orphaned ENIs.
+7. Review remaining volumes, snapshots, registries, addresses and billing usage.
+   Preserve independent bootstrap state and the versioned state bucket unless
+   there is a separately reviewed state-retention decision.
+
+The RDS module's development defaults skip a final snapshot and delete automated
+backups. A destroy operation is not a backup procedure. The protected state
+bucket is managed by a separate bootstrap root and must not be force-emptied as
+part of normal application cleanup.

@@ -1,5 +1,5 @@
-bucket       = "meeps-terraform-state-256748318717-eu-west-2"
+bucket       = "meeps-terraform-state-753833838884-eu-north-1"
 key          = "aws-eks-helm-deployment/dev/terraform.tfstate"
-region       = "eu-west-2"
+region       = "eu-north-1"
 encrypt      = true
 use_lockfile = true

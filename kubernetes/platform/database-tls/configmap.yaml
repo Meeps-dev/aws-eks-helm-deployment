@@ -1,3 +1,5 @@
+# Legacy London reference only. Active Stockholm deployments use
+# configmap-stockholm.yaml; both files describe the same named ConfigMap.
 apiVersion: v1
 data:
   eu-west-2-bundle.pem: |

@@ -38,26 +38,26 @@ jobs:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
           cache-dependency-path: |
-            application/requirements.txt
-            application/requirements-dev.txt
+            application/users-posts-app/requirements.txt
+            application/users-posts-app/requirements-dev.txt
 
       - name: Install dependencies
-        working-directory: application
+        working-directory: application/users-posts-app
         run: |
           python -m pip install \
             -r requirements.txt \
             -r requirements-dev.txt
 
       - name: Verify dependency consistency
-        working-directory: application
+        working-directory: application/users-posts-app
         run: python -m pip check
 
       - name: Ruff lint
-        working-directory: application
+        working-directory: application/users-posts-app
         run: python -m ruff check app tests alembic
 
       - name: Run isolated tests
-        working-directory: application
+        working-directory: application/users-posts-app
         shell: bash
         run: |
           set -euo pipefail
@@ -70,13 +70,13 @@ jobs:
           docker build \
             --platform linux/amd64 \
             --pull \
-            --tag meeps-users-posts-api:ci-validation \
-            application
+            --tag users-posts-app:ci-validation \
+            application/users-posts-app
 
       - name: Verify image architecture
         run: |
           test "$(docker image inspect \
-            meeps-users-posts-api:ci-validation \
+            users-posts-app:ci-validation \
             --format '{{.Os}}/{{.Architecture}}')" = "linux/amd64"
 
   dependency-security:
@@ -99,7 +99,7 @@ jobs:
       - name: Audit runtime dependencies
         run: |
           python -m pip_audit \
-            -r application/requirements.txt
+            -r application/users-posts-app/requirements.txt
 
   terraform:
     name: Terraform Validation
@@ -167,6 +167,32 @@ jobs:
 
       - name: Validate Helm and Kustomize packaging
         run: bash scripts/validate-packaging.sh
+
+  scripts:
+    name: Operational Script Safety
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Run offline account and deployment safety tests
+        run: python -m unittest discover -s scripts/tests -p 'test_*.py' -q
+
+      - name: Check shell entrypoint syntax
+        run: |
+          bash -n \
+            scripts/eks-env.sh \
+            scripts/eks-shell.sh \
+            scripts/load-eks-context.sh \
+            application/users-posts-app/scripts/*.sh \
+            application/users-posts-app/scripts/legacy-ec2/*.sh
 
   secrets:
     name: Repository Secret Scan

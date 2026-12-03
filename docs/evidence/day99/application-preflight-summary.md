@@ -1,5 +1,10 @@
 # Day 99 — Application Preflight Summary
 
+> Historical capture: image names, source layout, tests and approval statements
+> below describe the Day 99 preflight, not the current source or live cutover.
+> See [current names](../../standards/eks-helm-naming-and-tags.md) and
+> [the evidence index](../README.md).
+
 ## Runtime and tests
 
 - Application runtime: Python 3.12

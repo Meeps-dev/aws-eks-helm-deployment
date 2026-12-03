@@ -2,7 +2,7 @@ apiVersion: networking.k8s.io/v1
 kind: Ingress
 
 metadata:
-  name: meeps-api
+  name: users-posts-ingress
 
   annotations:
     alb.ingress.kubernetes.io/scheme: "internal"
@@ -30,6 +30,6 @@ spec:
 
             backend:
               service:
-                name: meeps-api
+                name: users-posts-svc
                 port:
                   number: 80

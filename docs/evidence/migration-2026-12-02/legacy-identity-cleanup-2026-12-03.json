@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-03",
+  "timezone": "Africa/Lagos",
+  "status": "verified",
+  "account": "753833838884",
+  "region": "eu-north-1",
+  "operation": "Remove completed ServiceAccount rename scaffolding",
+  "removed_inputs": [
+    "legacy_service_account_names",
+    "legacy_application_service_account_names"
+  ],
+  "removed_temporary_set_union": true,
+  "removed_obsolete_state_move_block": true,
+  "service_account": "users-posts-sa",
+  "namespace": "meeps-dev",
+  "association_address": "module.application_pod_identity.aws_eks_pod_identity_association.application[\"users-posts-sa\"]",
+  "association_id": "a-vpcrjewxlwohjirjk",
+  "address_verification": "The full destination plan refreshed only this application Pod Identity association and reported no changes.",
+  "terraform_validate": "passed",
+  "terraform_format": "passed",
+  "terraform_plan": "no changes",
+  "plan_exit_code": 0,
+  "tracked_and_private_configuration_synchronized": true,
+  "cloud_apply_performed": false,
+  "manual_state_modification_performed": false,
+  "workload_rollout_or_database_operation_performed": false,
+  "supplemental_inspection": "After the full plan passed, separate JSON-plan and state-list inspections timed out. Address verification uses the completed plan refresh log; these timeouts do not represent a failed plan.",
+  "prior_cutover_evidence": "naming-cutover-validation.json"
+}

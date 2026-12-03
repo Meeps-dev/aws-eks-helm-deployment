@@ -1,144 +1,156 @@
-# Project Scripts
+# Project scripts
 
-## Restore the EKS working environment
+## Active destination
 
-After opening a terminal, run:
+[`eks-target.json`](eks-target.json) is the shared configuration for the current
+AWS account, Region, named profile, EKS cluster/context, Terraform root, kubeconfig
+and database CA. It selects account `753833838884`, Stockholm `eu-north-1`, and
+profile `meeps-753833838884`. It contains no credentials.
 
-```bash
-cd ~/aws-eks-helm-deployment
-source scripts/eks-env.sh
+The deployed Terraform working directory and kubeconfig remain under the ignored
+`.migration/753833838884-eu-north-1/` directory. Hiding that directory in VS Code
+does not affect these scripts. Preserve it and its state/recovery files.
 
-aws eks describe-cluster \
-  --name "$CLUSTER_NAME" \
-  --query 'cluster.{Name:name,Status:status,Version:version}' \
-  --output table
-kubectl config current-context
-kubectl cluster-info
-```
+## Restore and verify the terminal
 
-Use `source` so the variables remain available in your current Bash or zsh
-terminal. The script restores the project variables, enables `pipefail`, and
-creates a private temporary `CHECK_DIR` for the validation checkpoint.
-
-The working kubeconfig is `$TF_ROOT/kubeconfig-eks-helm`, under
-`infrastructure/terraform/environments/dev`. The local installer below links
-both the project-root `kubeconfig-eks-helm` path and `~/.kube/config` to this
-working file. This fixes older checkpoint snippets that select the root path.
-Without a usable kubeconfig or current context, `kubectl` can attempt to connect
-to `localhost:8080` instead of EKS; that error is a local configuration problem.
-
-Expected results: cluster status `ACTIVE`, Kubernetes version `1.36`, and context
-`meeps-eks-helm-dev`. Restoring these variables does not create or modify AWS
-resources.
-
-## Automatic access after a hotspot reconnect
-
-Install once on this Mac:
+From the repository root, in Bash or zsh:
 
 ```bash
-cd ~/aws-eks-helm-deployment
-python3 scripts/install-eks-access.py
 source scripts/eks-env.sh
+aws sts get-caller-identity
 kubectl get nodes
 ```
 
-The installer preserves existing shell settings, adds a labelled source block
-to `~/.zshrc`, and creates the two kubeconfig links if those paths are unused.
-It refuses to overwrite conflicting kubeconfigs. It creates no AWS resources.
-New zsh terminals load the hook automatically; source `scripts/eks-env.sh` once
-in an already-open terminal. Bash users can source that same helper.
+The loader selects the tracked destination, clears retired credential and
+Terraform overrides, verifies the local kubeconfig's account/cluster and context,
+creates a private `CHECK_DIR`, and loads the guarded client wrappers. Loading the
+environment makes no AWS changes.
 
-The hook puts small `kubectl` and `helm` launchers on `PATH`, so Python
-`subprocess` calls inherit the same behavior. Before a command that contacts
-this project's cluster, the launcher compares the current public IPv4 address
-with the live EKS endpoint allowlist. After an IP change it:
+For the additional read-only account, state, live endpoint and controller checks:
 
-1. Replaces the previously managed `/32` in the ignored
-   `local.auto.tfvars.json`, preserving any other approved `/32` entries.
-2. Saves a locked Terraform plan targeted to the existing EKS cluster.
-3. Checks the plan JSON and permits only an in-place `public_access_cidrs`
-   update for this account and cluster. Other resource changes, replacements,
-   imports, and deferred changes stop the refresh.
-4. Applies the saved plan, confirms the live allowlist, and runs your command.
+```bash
+source scripts/load-eks-context.sh
+```
 
-Your phone still receives changing IP addresses. This removes the manual
-allowlist edits; it does not assign the phone a static IP. The first API command
-after reconnecting may take several minutes while AWS updates the endpoint.
-Ordinary checks do not apply Terraform when the current IP is already allowed.
-Local/offline commands and commands selecting another cluster pass through.
-The existing AWS CLI token authentication and private endpoint remain in use.
+This exports `VPC_ID`, `LBC_ROLE_ARN`, controller versions and endpoint metadata
+only after AWS identity, Terraform outputs and kubeconfig agree.
 
-IP discovery uses system `curl` with IPv4 and HTTPS certificate verification,
-trying AWS Check IP, ipify, and icanhazip within a 15-second lookup budget. This
-avoids depending on a Python virtual environment's TLS setup. If every lookup
-fails, automatic preflight reports the DNS, TLS, or timeout failure and lets
-`kubectl`/`helm` try EKS directly. It does not change Terraform or reuse a cached
-IP. Commands can therefore still work when only the IP lookup service is
-unavailable. If your IP has changed too, restore connectivity and run
-`eks-connect` to refresh access; explicit `refresh` and `status` report lookup
-failure with a nonzero exit code.
+## Install local access once
 
-To inspect or refresh explicitly:
+```bash
+python3 scripts/install-eks-access.py
+```
+
+The installer points the project `kubeconfig-eks-helm` alias and `~/.kube/config`
+at the configured destination kubeconfig. Existing links owned by this project
+can be migrated from London after their original targets are backed up. Unrelated
+links and regular kubeconfig files are preserved and require an explicit merge.
+The labelled zsh hook preserves the rest of `.zshrc`; repeated runs are safe.
+Installation makes no AWS calls. Backups stay under the selected Terraform root's
+`.terraform/eks-access/install-backup/`.
+
+New project terminals select the tracked destination. In other directories the
+hook preserves unrelated AWS environment settings. Source `eks-env.sh` to select
+this project explicitly from any directory.
+
+## Hotspot endpoint access
 
 ```bash
 python3 scripts/eks-access.py status
 eks-connect
 ```
 
-AWS credentials need access to read the cluster and Terraform backend and to
-update this cluster's endpoint configuration. If AWS STS itself cannot be
-reached, restore hotspot connectivity before retrying. Automatic refresh cannot
-repair an interrupted internet connection or expired credentials.
+Direct access-helper commands now default to `eks-target.json`; a migration can
+still opt into a fully explicit account/Region/root/kubeconfig selection. Partial
+or conflicting selections fail before an update.
 
-Plans, logs, state backups, and local setup backups stay private under
-`$TF_ROOT/.terraform/eks-access/`. State locking remains enabled. If an apply
-fails or is cancelled, the helper preserves recovery files and reports their
-location; it never force-unlocks or pushes state automatically. Review the
-normal full Terraform plan before a deployment, since a targeted access repair
-does not check every infrastructure resource.
+Before a matching cluster API command, the `kubectl` and `helm` wrappers compare
+your public IPv4 address with the endpoint allowlist. If it changed, the helper
+updates the ignored Terraform variables and prepares a locked plan. It permits
+only an in-place `public_access_cidrs` update for the expected cluster/account,
+using explicit `/32` entries. Other changes, imports, replacements, unknown
+planned values and inconsistent state stop the operation.
 
-For a command that must skip automatic access changes:
+The refresh keeps private endpoint access enabled, saves restricted recovery
+files, and never force-unlocks or pushes state. IP lookup verifies HTTPS and
+uses a bounded set of fallback services. An IP lookup failure alone allows the
+client to try EKS without changing AWS; explicit `status`/`refresh` returns an
+error. First access after a hotspot change can take several minutes.
+
+For a command that must skip automatic endpoint changes:
 
 ```bash
 MEEPS_EKS_AUTO_REFRESH=0 kubectl get nodes
 ```
 
-The `/32` restriction follows [AWS endpoint access guidance](https://docs.aws.amazon.com/eks/latest/userguide/config-cluster-endpoint.html).
-Plan validation uses [HashiCorp's JSON plan format](https://developer.hashicorp.com/terraform/internals/json-format).
+Offline client commands and explicit other-cluster contexts pass through.
+See [AWS endpoint guidance](https://docs.aws.amazon.com/eks/latest/userguide/config-cluster-endpoint.html)
+and [Terraform plan JSON](https://developer.hashicorp.com/terraform/internals/json-format).
 
-## Validate node security (Step 6.3)
+## Package, deploy and roll back the application
 
-From the repository root, run:
+The source and build context are `application/users-posts-app/`. The application
+entrypoints delegate to `scripts/eks-app.py` and select the central destination
+without relying on inherited source-account credentials.
+
+The chart is `helm/users-posts-chart`. Application Helm release `users-posts-dev`
+owns Deployment `users-posts-api`, Service `users-posts-svc`, and ConfigMap
+`users-posts-config`. The separate `users-posts-schema` release owns only Job
+`users-posts-migrate` and ConfigMap `users-posts-schema-config`. Both use the
+platform ServiceAccount `users-posts-sa` and SecretProviderClass
+`users-posts-db-secrets`.
 
 ```bash
-source scripts/eks-env.sh
-python3 scripts/validate-node-security.py 2>&1 | tee "$CHECK_DIR/node-security.txt"
+application/users-posts-app/scripts/package.sh --tag my-next-build
+application/users-posts-app/scripts/deploy.sh --image-digest sha256:PASTE_VERIFIED_DIGEST
+helm history users-posts-dev -n meeps-dev
+application/users-posts-app/scripts/rollback.sh --revision 2
 ```
 
-The validator first runs the same access preflight before its bounded API reads.
-Its resource checks read the applied Terraform state for instance types, node count,
-private subnets, Availability Zones, root-volume size, and common tags. It checks
-the live Kubernetes nodes and their EC2 instances and volumes, including the
-checkpoint requirement for IMDSv2 and metadata response hop limit `1`.
+Use a new immutable image tag for every build and copy the full verified digest
+reported by packaging. Packaging builds Linux AMD64, publishes to the destination
+`users-posts-app` ECR repository and compares local/ECR digests. Deploy validates
+account, repository, image, state and kubeconfig before running a separate
+`users-posts-schema` Helm release. A failed migration prevents the API upgrade; the
+existing application Deployment stays enabled while migrations run. Rollback
+requires a successful application revision and checks its destination image;
+it does not downgrade the database schema. Check history before selecting a
+revision from `users-posts-dev`; schema release history is separate and is not an
+API rollback target.
 
-Success ends with `NODE_SECURITY_VALIDATION_PASSED`. Failures identify the
-resource and the expected and actual values. `2>&1` captures errors in the log,
-and the sourced environment enables `pipefail` so `tee` cannot hide a failure.
+The old EC2/systemd commands are archived under the application's
+`scripts/legacy-ec2/` directory and require explicit opt-in. They are not used by
+the EKS entrypoints. See the [application script guide](../application/users-posts-app/scripts/README.md).
 
-The previous checkpoint snippet hardcoded `t3.medium`; the deployed development
-nodes use `t3.small`. Editing a launch-template setting also does not update
-existing instances: the managed node group must roll to the new template
-version before the live metadata check can pass. Node and storage checks are
-read-only; the access preflight may refresh the endpoint `/32` as described above.
+## Database credentials and node checks
 
-## Planned automation
+`bootstrap-rds-credentials.py` selects the configured Stockholm CA/profile and
+checks the secret ARNs, STS identity, exact EKS cluster and endpoint before reading
+credentials or executing database commands. It keeps existing initialized
+credentials rather than rotating them. Runtime checks stay enabled under
+`python -O`. Use it only with the destination metadata and temporary bootstrap
+Pod described in the [migration runbook](../docs/runbooks/aws-account-migration.md).
 
-Project automation will be added here for:
+```bash
+python3 scripts/validate-node-security.py
+```
 
-- Preflight validation
-- Container build and push
-- EKS cluster verification
-- Application verification
-- Teardown verification
+The node validator loads the same target and checks AWS identity, state and
+kubeconfig agreement before accessing nodes. It verifies the applied instance
+types/count, private subnets, zones, encrypted root volumes, tags and IMDSv2/hop
+limit settings. Success ends with `NODE_SECURITY_VALIDATION_PASSED`.
 
-Scripts must fail safely and must never print credentials or secret values.
+## Preparing another migration
+
+`prepare-account-migration.py` is an offline preparation tool for a separate,
+empty destination working directory. It excludes source state, credentials,
+local variables and backend metadata and refuses to overwrite an existing
+migration directory. It does not redeploy the current environment.
+
+```bash
+python3 scripts/prepare-account-migration.py --help
+```
+
+Follow the migration runbook for isolated state, credentials, data strategy and
+account-plan/cost checks. The currently deployed destination is already prepared;
+keep its files in place.

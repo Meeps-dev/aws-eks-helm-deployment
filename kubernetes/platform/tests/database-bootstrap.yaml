@@ -1,0 +1,83 @@
+apiVersion: v1
+kind: Pod
+
+metadata:
+  name: meeps-db-bootstrap
+  namespace: meeps-dev
+
+  labels:
+    app.kubernetes.io/name: database-bootstrap
+    app.kubernetes.io/component: database-bootstrap
+
+spec:
+  serviceAccountName: users-posts-sa
+  automountServiceAccountToken: false
+  restartPolicy: Never
+  activeDeadlineSeconds: 1800
+  terminationGracePeriodSeconds: 10
+
+  nodeSelector:
+    kubernetes.io/os: linux
+    kubernetes.io/arch: amd64
+
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 10001
+    runAsGroup: 10001
+    seccompProfile:
+      type: RuntimeDefault
+
+  containers:
+    - name: database-bootstrap
+      # Replace this with the verified destination image when reusing the Pod.
+      image: 753833838884.dkr.ecr.eu-north-1.amazonaws.com/users-posts-app@sha256:d7a47fab3e9f28c400ed5319dd0336be03b7045d58399ed8aa7ca7cdde229ae8
+      imagePullPolicy: IfNotPresent
+
+      env:
+        - name: MEEPS_RDS_CA_FILE
+          value: /mnt/rds-ca/eu-north-1-bundle.pem
+
+      # Credentials arrive only through the bootstrap script's exec stdin.
+      # This Pod deliberately does not mount the application database secret.
+      command:
+        - python
+        - -c
+        - |
+          import os
+          from pathlib import Path
+          import time
+
+          if not Path(os.environ["MEEPS_RDS_CA_FILE"]).is_file():
+              raise RuntimeError("The selected regional RDS CA bundle is missing")
+          print("DATABASE_BOOTSTRAP_POD_READY", flush=True)
+          time.sleep(1800)
+
+      resources:
+        requests:
+          cpu: 50m
+          memory: 64Mi
+        limits:
+          cpu: 250m
+          memory: 256Mi
+
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop:
+            - ALL
+
+      volumeMounts:
+        - name: rds-ca
+          mountPath: /mnt/rds-ca
+          readOnly: true
+        - name: temporary
+          mountPath: /tmp
+
+  volumes:
+    - name: rds-ca
+      configMap:
+        name: meeps-rds-ca
+    - name: temporary
+      emptyDir:
+        sizeLimit: 64Mi

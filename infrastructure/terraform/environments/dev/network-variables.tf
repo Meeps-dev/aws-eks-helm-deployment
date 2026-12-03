@@ -9,8 +9,8 @@ variable "availability_zones" {
   type        = list(string)
 
   default = [
-    "eu-west-2a",
-    "eu-west-2b",
+    "eu-north-1a",
+    "eu-north-1b",
   ]
 
   validation {
@@ -54,7 +54,7 @@ variable "private_rds_subnet_cidrs" {
 }
 
 variable "ecr_repository_name" {
-  description = "Existing ECR repository used by the application."
+  description = "ECR repository used by users-posts-app."
   type        = string
-  default     = "meeps-users-posts-api"
+  default     = "users-posts-app"
 }

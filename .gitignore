@@ -81,3 +81,6 @@ docs/evidence/private/
 **/*.tfplan
 **/*.plan
 **/.terraform.tfstate.lock.info
+
+# Isolated account migration configuration, state, and recovery files
+.migration/

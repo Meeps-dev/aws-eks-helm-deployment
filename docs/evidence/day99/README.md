@@ -1,20 +1,15 @@
-# Day 99 Evidence
+# Historical Day 99 evidence
 
-This directory contains concise evidence for the application and infrastructure preflight.
+This directory contains the original application/Compose and infrastructure
+preflight captures. It includes raw command logs, generated test records,
+repository-tree snapshots and a human-readable
+[application summary](application-preflight-summary.md). Original image names,
+source paths and test counts describe that checkpoint.
 
-## Retained files
+The local application checks did not provision AWS infrastructure. Separate
+remote-state evidence can refer to the original source account. Raw captures
+remain unchanged and are not current operational instructions.
 
-- `tool-versions.txt` — Local toolchain versions
-- `application-preflight-summary.md` — Human-readable application summary
-- `application-validation.txt` — Consolidated technical validation
-- `local-compose-cleanup.txt` — Local resource cleanup result
-- `repository-tree.txt` — Repository structure
-
-Additional evidence will be added only for:
-
-- Architecture
-- Terraform plan
-- Cost controls
-- Remote-state verification
-
-Raw command logs and generated test records are not stored in Git.
+Use [the evidence index](../README.md),
+[current names](../../standards/eks-helm-naming-and-tags.md), and
+[the active runbook](../../runbooks/aws-account-migration.md) for current work.

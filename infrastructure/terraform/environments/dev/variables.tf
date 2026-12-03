@@ -1,7 +1,24 @@
 variable "aws_region" {
   description = "AWS Region used for the EKS and Helm development environment."
   type        = string
-  default     = "eu-west-2"
+  default     = "eu-north-1"
+}
+
+variable "expected_aws_account_id" {
+  description = "AWS account guard; defaults to the active Stockholm destination account."
+  type        = string
+  default     = "753833838884"
+  nullable    = true
+
+  validation {
+    condition = (
+      var.expected_aws_account_id == null
+      ? true
+      : can(regex("^[0-9]{12}$", var.expected_aws_account_id))
+    )
+
+    error_message = "The expected AWS account ID must be null or exactly 12 digits."
+  }
 }
 
 variable "project" {

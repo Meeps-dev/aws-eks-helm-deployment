@@ -1,85 +1,54 @@
-# EKS and Helm Ownership Boundaries
+# Ownership boundaries
 
-## Terraform owns
+The current source names are listed in [the naming standard](../standards/eks-helm-naming-and-tags.md).
+The destination is `753833838884` / `eu-north-1`.
 
-- VPC and subnets
-- Route tables and internet connectivity
-- NAT Gateway or selected VPC endpoints
-- Security Groups
-- Amazon EKS cluster
-- Managed node group
-- EKS managed add-ons
-- Amazon ECR repository
-- Private Amazon RDS
-- AWS Secrets Manager resources
-- IAM roles and policies
-- Pod Identity and IRSA prerequisites
-- EKS control-plane logging
+## Terraform
 
-## Helm owns
+Terraform owns the VPC, subnets, route tables, NAT, security groups, EKS cluster,
+managed nodes and add-ons, ECR repository, private RDS, Secrets Manager metadata,
+IAM, IRSA prerequisites, Pod Identity association and control-plane logs.
+The application Pod Identity association selects `users-posts-sa` in `meeps-dev`.
+Secret values remain outside Terraform state.
 
-- The live `meeps-api` Kubernetes release
-- ConfigMap
-- Deployment
-- ClusterIP Service
-- Ingress
-- Migration Job
-- PodDisruptionBudget
-- Optional autoscaling resources
+## Helm
 
-The chart is in `helm/meeps-api/`. Development values reuse the existing
-platform namespace, ServiceAccount and SecretProviderClass. The chart can
-create those resources when explicitly enabled, as in the production
-reference values.
+The chart is [users-posts-chart](../../helm/users-posts-chart/). The application
+release is `users-posts-dev`; it owns `users-posts-api`, `users-posts-svc`,
+`users-posts-config`, `users-posts-pdb` and enabled ingress/autoscaling/network
+policy resources. Production-reference values can also create the namespace,
+`users-posts-sa` and `users-posts-db-secrets` when explicitly enabled.
 
-## Platform manifests provide
+The transient `users-posts-schema` release owns `users-posts-schema-config` and
+`users-posts-migrate`. It must not remove the running API Deployment. A failed
+migration blocks application upgrade; rollback does not downgrade the database.
 
-- Development namespace and application ServiceAccount in
-  `kubernetes/platform/application-identity/`
-- Development SecretProviderClass in `kubernetes/platform/secrets/`
-- Platform integration validation Pods in `kubernetes/platform/tests/`
+## Platform manifests
 
-These shared prerequisites remain separate from application packaging.
+Platform manifests provide the development namespace and `users-posts-sa`, the
+`users-posts-db-secrets` SecretProviderClass, the regional RDS CA ConfigMap and
+validation/bootstrap Pods. Development chart values reuse these objects.
 
-## Kustomize owns
+## Kustomize
 
-- Reference Kubernetes base resources
-- Development overlay
-- Production-reference overlay
-- Manifest rendering and validation
+[Kustomize](../../kustomize/README.md) supplies an alternative base, development
+overlay, production reference and migration overlay. Render it for comparison
+and validation. Do not apply overlapping resources over the live Helm release.
 
-The alternative application package is in the top-level `kustomize/`, with
-reusable resources under `base/` and environment configuration under
-`overlays/`.
+## AWS Load Balancer Controller
 
-Kustomize will not apply resources that conflict with the live Helm release.
+The controller owns application ALBs, listeners, target groups, registrations,
+TargetGroupBindings and controller-created support resources. Terraform and
+application Helm templates must not create duplicate AWS load-balancer objects.
+Keep the controller running until its application load balancers are removed.
 
-## AWS Load Balancer Controller owns
+## CI and application
 
-- Application Load Balancer
-- Listeners
-- Target groups
-- Target registrations
-- TargetGroupBinding resources
-- Controller-generated supporting resources
+GitHub Actions owns tests, dependency/container validation, Terraform validation,
+Helm lint/rendering, Kustomize checks and repository secret scanning. It is not
+an application deployment owner.
 
-Terraform must not create the same application load-balancing resources.
-
-## GitHub Actions owns
-
-- Tests
-- Docker build validation
-- Terraform formatting and validation
-- Helm linting and rendering
-- Kustomize rendering
-
-GitHub Actions is not the Kubernetes release owner.
-
-## Application owns
-
-- FastAPI routes
-- `/health`
-- `/ready`
-- SQLAlchemy database access
-- Alembic migrations
-- Container build definition
+The API owns routes, `/health`, `/ready`, SQLAlchemy access, Alembic migrations
+and its container build. The normal image/deploy/rollback commands live in
+`application/users-posts-app/scripts/` and use the guarded target from
+`scripts/eks-target.json`.

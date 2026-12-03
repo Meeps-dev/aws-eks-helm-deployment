@@ -12,11 +12,16 @@ resources:
   - networkpolicy.yaml
 
 images:
-  - name: example.invalid/meeps-users-posts-api
-    digest: "sha256:a9018e771053d94b2882737aa57418436ca9247183ec55badddef46da33be0a4"
+  - name: example.invalid/users-posts-app
+    digest: "sha256:d7a47fab3e9f28c400ed5319dd0336be03b7045d58399ed8aa7ca7cdde229ae8"
 
 labels:
   - pairs:
+      app.kubernetes.io/instance: users-posts-prod
+    includeTemplates: true
+    includeSelectors: false
+  - pairs:
+      app.kubernetes.io/name: users-posts-chart
       environment: prod
       app.kubernetes.io/part-of: meeps-platform
       app.kubernetes.io/managed-by: Kustomize
@@ -29,11 +34,38 @@ patches:
   - path: ingress-patch.yaml
     target:
       kind: Ingress
-      name: meeps-api
+      name: users-posts-ingress
 
   - target:
       kind: Deployment
-      name: meeps-api
+      name: users-posts-api
     patch: |-
       - op: remove
         path: /spec/replicas
+      - op: replace
+        path: /spec/selector/matchLabels/app.kubernetes.io~1instance
+        value: users-posts-prod
+      - op: replace
+        path: /spec/template/spec/topologySpreadConstraints/0/labelSelector/matchLabels/app.kubernetes.io~1instance
+        value: users-posts-prod
+      - op: replace
+        path: /spec/template/spec/topologySpreadConstraints/1/labelSelector/matchLabels/app.kubernetes.io~1instance
+        value: users-posts-prod
+
+  # Restrict the release-label change to application selectors. A global
+  # selector transformer would also alter the NetworkPolicy's DNS peer selector.
+  - target:
+      kind: Service
+      name: users-posts-svc
+    patch: |-
+      - op: replace
+        path: /spec/selector/app.kubernetes.io~1instance
+        value: users-posts-prod
+
+  - target:
+      kind: PodDisruptionBudget
+      name: users-posts-pdb
+    patch: |-
+      - op: replace
+        path: /spec/selector/matchLabels/app.kubernetes.io~1instance
+        value: users-posts-prod

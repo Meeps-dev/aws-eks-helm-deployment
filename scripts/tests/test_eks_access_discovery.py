@@ -18,7 +18,7 @@ ACCESS = importlib.util.module_from_spec(SPEC)
 sys.modules[SPEC.name] = ACCESS
 SPEC.loader.exec_module(ACCESS)
 
-ARN = "arn:aws:eks:eu-west-2:256748318717:cluster/meeps-eks-helm-dev-eks"
+ARN = "arn:aws:eks:eu-north-1:753833838884:cluster/meeps-eks-helm-dev-eks"
 OLD_IP = "102.88.111.163"
 NEW_IP = "102.88.101.77"
 
@@ -113,6 +113,12 @@ class PublicIPDiscoveryTests(unittest.TestCase):
 
 
 class DiscoveryFailurePolicyTests(unittest.TestCase):
+    def setUp(self):
+        # These tests isolate IP failure policy from destination selection.
+        target = patch.object(ACCESS, "configure_active_target")
+        target.start()
+        self.addCleanup(target.stop)
+
     def test_interactive_preflight_warns_and_continues_for_discovery_error(self):
         for client in ("kubectl", "helm"):
             with self.subTest(client=client):

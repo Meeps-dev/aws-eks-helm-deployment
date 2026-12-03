@@ -9,7 +9,7 @@ spec:
 
   template:
     spec:
-      serviceAccountName: meeps-api
+      serviceAccountName: users-posts-sa
       automountServiceAccountToken: false
       restartPolicy: Never
 
@@ -28,7 +28,7 @@ spec:
             - name: HOME
               value: /tmp
             - name: AWS_DEFAULT_REGION
-              value: eu-west-2
+              value: eu-north-1
             - name: AWS_PAGER
               value: ""
             - name: AWS_EC2_METADATA_DISABLED

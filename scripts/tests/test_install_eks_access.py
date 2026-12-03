@@ -34,14 +34,26 @@ class InstallerTests(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
-        self.root = Path(self.temporary.name) / "project with spaces"
-        self.home = Path(self.temporary.name) / "home"
+        self.root = (Path(self.temporary.name) / "project with spaces").resolve()
+        self.home = (Path(self.temporary.name) / "home").resolve()
         self.home.mkdir()
-        self.canonical = self.root / installer.CANONICAL_RELATIVE
+        self.target = {
+            "account_id": "753833838884",
+            "region": "eu-north-1",
+            "profile": "meeps-753833838884",
+            "cluster_name": "meeps-eks-helm-dev-eks",
+            "context": "users-posts-app-stockholm",
+            "terraform_root": ".migration/destination/infrastructure/terraform/environments/dev",
+            "kubeconfig": ".migration/destination/kubeconfig",
+            "ca_file": "/mnt/rds-ca/eu-north-1-bundle.pem",
+        }
+        self.canonical = self.root / self.target["kubeconfig"]
         self.canonical.parent.mkdir(parents=True)
         self.canonical.write_text("private-kubeconfig-value\n")
+        (self.root / self.target["terraform_root"]).mkdir(parents=True)
         copy_runtime(self.root / "scripts")
         (self.root / "scripts/eks-access.py").write_text("# test placeholder\n")
+        (self.root / "scripts/eks-target.json").write_text(json.dumps(self.target))
 
     def install(self):
         return installer.install(self.root, self.home, validate_context_fn=lambda path: None)
@@ -74,6 +86,108 @@ class InstallerTests(unittest.TestCase):
         self.assertFalse(second["changed"])
         self.assertIsNone(second["backup"])
         self.assertEqual((self.home / ".zshrc").read_bytes(), before)
+
+    def legacy_config(self):
+        legacy = self.root / installer.LEGACY_CANONICAL_RELATIVE
+        legacy.parent.mkdir(parents=True)
+        legacy.write_text("legacy-private-kubeconfig\n")
+        return legacy
+
+    def test_destination_from_tracked_config_is_selected_instead_of_legacy(self):
+        legacy = self.legacy_config()
+        calls = []
+        result = installer.install(self.root, self.home, validate_context_fn=calls.append)
+        self.assertEqual(calls, [self.canonical.resolve()])
+        self.assertEqual(result["canonical"], str(self.canonical.resolve()))
+        self.assertEqual(legacy.read_text(), "legacy-private-kubeconfig\n")
+
+    def test_replaces_only_owned_source_aliases_after_backing_up_and_is_idempotent(self):
+        legacy = self.legacy_config()
+        root_alias = self.root / "kubeconfig-eks-helm"
+        old_root_target = os.path.relpath(legacy, self.root)
+        root_alias.symlink_to(old_root_target)
+        default = self.home / ".kube/config"
+        default.parent.mkdir()
+        default.symlink_to(root_alias)
+        old_default_target = os.readlink(default)
+        original_write = installer.write_alias
+        writes = []
+
+        def verify_backup(path, target, previous_target=None):
+            manifests = list((self.root / self.target["terraform_root"]).glob(
+                ".terraform/eks-access/install-backup/*/manifest.json"
+            ))
+            self.assertEqual(len(manifests), 1)
+            manifest = json.loads(manifests[0].read_text())
+            self.assertEqual(manifest["replaced_aliases"], [
+                {"path": str(root_alias), "previous_target": old_root_target},
+                {"path": str(default), "previous_target": old_default_target},
+            ])
+            writes.append(path)
+            original_write(path, target, previous_target)
+
+        with mock.patch.object(installer, "write_alias", side_effect=verify_backup):
+            result = self.install()
+        self.assertEqual(writes, [root_alias, default])
+        self.assertEqual(root_alias.resolve(), self.canonical.resolve())
+        self.assertEqual(default.resolve(), self.canonical.resolve())
+        self.assertEqual(legacy.read_text(), "legacy-private-kubeconfig\n")
+        backup = Path(result["backup"])
+        self.assertEqual(os.readlink(backup / "alias-0.before"), old_root_target)
+        self.assertEqual(os.readlink(backup / "alias-1.before"), old_default_target)
+        self.assertFalse(self.install()["changed"])
+
+    def test_owned_alias_replacement_rolls_back_on_later_failure(self):
+        legacy = self.legacy_config()
+        root_alias = self.root / "kubeconfig-eks-helm"
+        old_target = os.path.relpath(legacy, self.root)
+        root_alias.symlink_to(old_target)
+        original_write = installer.write_alias
+
+        def fail_default(path, target, previous_target=None):
+            if path == self.home / ".kube/config":
+                raise OSError("test write failure")
+            return original_write(path, target, previous_target)
+
+        with mock.patch.object(installer, "write_alias", side_effect=fail_default):
+            with self.assertRaises(OSError):
+                self.install()
+        self.assertEqual(os.readlink(root_alias), old_target)
+        self.assertEqual(root_alias.resolve(), legacy.resolve())
+        self.assertFalse((self.home / ".kube/config").exists())
+        self.assertFalse((self.home / ".zshrc").exists())
+
+    def test_unrelated_default_symlink_and_source_project_alias_are_preserved(self):
+        legacy = self.legacy_config()
+        root_alias = self.root / "kubeconfig-eks-helm"
+        root_alias.symlink_to(legacy)
+        other = self.home / "unrelated-kubeconfig"
+        other.write_text("other-cluster\n")
+        default = self.home / ".kube/config"
+        default.parent.mkdir()
+        default.symlink_to(other)
+        with self.assertRaises(installer.InstallationError):
+            self.install()
+        self.assertEqual(root_alias.resolve(), legacy.resolve())
+        self.assertEqual(default.resolve(), other.resolve())
+        self.assertEqual(other.read_text(), "other-cluster\n")
+        self.assertFalse((self.home / ".zshrc").exists())
+
+    def test_missing_destination_config_does_not_fall_back_to_source(self):
+        self.legacy_config()
+        (self.root / "scripts/eks-target.json").unlink()
+        with self.assertRaises(installer.InstallationError):
+            self.install()
+        self.assertFalse((self.root / "kubeconfig-eks-helm").exists())
+        self.assertFalse((self.home / ".zshrc").exists())
+
+    def test_default_context_check_uses_configured_destination_context(self):
+        completed = subprocess.CompletedProcess([], 0, stdout=self.target["context"] + "\n", stderr="")
+        with mock.patch.object(installer.subprocess, "run", return_value=completed) as run:
+            installer.install(self.root, self.home)
+        self.assertEqual(run.call_args.args[0], [
+            "kubectl", "--kubeconfig", str(self.canonical.resolve()), "config", "current-context",
+        ])
 
     def test_conflicting_default_config_is_not_overwritten(self):
         default = self.home / ".kube/config"

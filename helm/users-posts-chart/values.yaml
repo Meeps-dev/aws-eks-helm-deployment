@@ -1,0 +1,151 @@
+environment: dev
+
+names:
+  deployment: users-posts-api
+  service: users-posts-svc
+  configMap: users-posts-config
+  pdb: users-posts-pdb
+  ingress: users-posts-ingress
+  hpa: users-posts-hpa
+  networkPolicy: users-posts-netpol
+  migrationJob: users-posts-migrate
+  schemaConfigMap: users-posts-schema-config
+
+image:
+  repository: example.invalid/users-posts-app
+  tag: "naming-20261202"
+  digest: "sha256:d7a47fab3e9f28c400ed5319dd0336be03b7045d58399ed8aa7ca7cdde229ae8"
+  pullPolicy: IfNotPresent
+
+namespace:
+  create: false
+  podSecurityVersion: v1.36
+
+serviceAccount:
+  create: false
+  name: users-posts-sa
+  automountServiceAccountToken: false
+
+deployment:
+  enabled: true
+
+replicaCount: 2
+
+containerPort: 8000
+
+service:
+  port: 80
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
+
+nodeSelector:
+  kubernetes.io/os: linux
+  kubernetes.io/arch: amd64
+
+probes:
+  startup:
+    httpGet:
+      path: /health
+      port: http
+    periodSeconds: 2
+    timeoutSeconds: 2
+    failureThreshold: 30
+
+  readiness:
+    httpGet:
+      path: /ready
+      port: http
+    periodSeconds: 5
+    timeoutSeconds: 3
+    failureThreshold: 3
+
+  liveness:
+    httpGet:
+      path: /health
+      port: http
+    periodSeconds: 10
+    timeoutSeconds: 2
+    failureThreshold: 3
+
+terminationGracePeriodSeconds: 45
+gracefulShutdownTimeoutSeconds: 30
+
+rollingUpdate:
+  maxSurge: 1
+  maxUnavailable: 0
+
+topologySpread:
+  enabled: true
+  maxSkew: 1
+  whenUnsatisfiable: ScheduleAnyway
+
+secrets:
+  create: false
+  providerClassName: users-posts-db-secrets
+  region: eu-north-1
+  secretName: meeps/eks-helm/dev/database
+  mountPath: /mnt/secrets-store
+  fileName: database.json
+  filePermission: "0444"
+
+migration:
+  enabled: false
+  backoffLimit: 0
+  activeDeadlineSeconds: 300
+
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+ingress:
+  enabled: false
+  className: alb
+  scheme: internal
+  host: ""
+  inboundCidrs: []
+
+  tls:
+    enabled: false
+    certificateArn: ""
+    sslPolicy: ELBSecurityPolicy-TLS13-1-2-2021-06
+
+  wafAclArn: ""
+
+pdb:
+  enabled: true
+  maxUnavailable: 1
+
+autoscaling:
+  enabled: false
+  minReplicas: 2
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 70
+
+networkPolicy:
+  enabled: false
+  ingressCidrs: []
+  databaseCidrs: []

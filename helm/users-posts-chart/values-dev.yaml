@@ -1,0 +1,40 @@
+environment: dev
+
+image:
+  repository: 753833838884.dkr.ecr.eu-north-1.amazonaws.com/users-posts-app
+
+replicaCount: 2
+
+namespace:
+  create: false
+
+serviceAccount:
+  create: false
+  name: users-posts-sa
+
+secrets:
+  create: false
+  secretName: meeps/eks-helm/dev/database
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+ingress:
+  enabled: false
+  scheme: internal
+  host: api.dev.example.com
+
+pdb:
+  enabled: true
+  maxUnavailable: 1
+
+autoscaling:
+  enabled: false
+
+networkPolicy:
+  enabled: false

@@ -5,15 +5,25 @@ from pathlib import Path
 
 import yaml
 
-
 review_dir = Path(sys.argv[1])
 digest = sys.argv[2]
 
 assert re.fullmatch(r"sha256:[a-f0-9]{64}", digest)
 
-expected_image = (
-    "example.invalid/meeps-users-posts-api@" + digest
-)
+development_repository = "753833838884.dkr.ecr.eu-north-1.amazonaws.com/users-posts-app"
+reference_repository = "example.invalid/users-posts-app"
+
+resource_names = {
+    "Deployment": "users-posts-api",
+    "Service": "users-posts-svc",
+    "Ingress": "users-posts-ingress",
+    "PodDisruptionBudget": "users-posts-pdb",
+    "Job": "users-posts-migrate",
+    "ServiceAccount": "users-posts-sa",
+    "SecretProviderClass": "users-posts-db-secrets",
+    "HorizontalPodAutoscaler": "users-posts-hpa",
+    "NetworkPolicy": "users-posts-netpol",
+}
 
 expected = {
     "dev": [
@@ -43,6 +53,9 @@ expected = {
 
 for overlay, kinds in expected.items():
     path = review_dir / f"{overlay}.yaml"
+    expected_image = (
+        reference_repository if overlay == "prod" else development_repository
+    ) + "@" + digest
 
     documents = [
         doc for doc in yaml.safe_load_all(path.read_text())
@@ -62,6 +75,10 @@ for overlay, kinds in expected.items():
     for doc in documents:
         if doc["kind"] != "Namespace":
             assert doc["metadata"]["namespace"] == namespace
+        if doc["kind"] in resource_names:
+            assert doc["metadata"]["name"] == resource_names[doc["kind"]]
+        elif doc["kind"] == "Namespace":
+            assert doc["metadata"]["name"] == namespace
 
     config = resources["ConfigMap"]
 
@@ -72,7 +89,7 @@ for overlay, kinds in expected.items():
 
     config_name = config["metadata"]["name"]
 
-    assert config_name.startswith("meeps-api-config-")
+    assert re.fullmatch(r"users-posts-config-[a-z0-9]{10}", config_name)
 
     workload_kind = (
         "Job" if overlay == "dev-migration" else "Deployment"
@@ -83,8 +100,16 @@ for overlay, kinds in expected.items():
     container = pod["containers"][0]
 
     assert container["image"] == expected_image
-    assert pod["serviceAccountName"] == "meeps-api"
+    assert pod["serviceAccountName"] == "users-posts-sa"
     assert pod["automountServiceAccountToken"] is False
+    labels = workload["spec"]["template"]["metadata"]["labels"]
+    assert labels["app.kubernetes.io/name"] == "users-posts-chart"
+    assert labels["app.kubernetes.io/instance"] == (
+        "users-posts-prod" if overlay == "prod" else "users-posts-dev"
+    )
+    assert labels["app.kubernetes.io/component"] == (
+        "migration" if workload_kind == "Job" else "api"
+    )
 
     assert pod["securityContext"]["runAsNonRoot"] is True
     assert pod["securityContext"]["runAsUser"] == 10001
@@ -114,7 +139,7 @@ for overlay, kinds in expected.items():
 
     assert volume["csi"]["volumeAttributes"][
         "secretProviderClass"
-    ] == "meeps-api-database"
+    ] == "users-posts-db-secrets"
 
     mount = next(
         m for m in container["volumeMounts"]
@@ -138,6 +163,10 @@ for overlay, kinds in expected.items():
         assert all(labels.get(k) == v for k, v in selectors.items())
 
         assert resources["Service"]["spec"]["type"] == "ClusterIP"
+        assert selectors["app.kubernetes.io/component"] == "api"
+        assert workload["spec"]["selector"]["matchLabels"] == selectors
+        assert resources["PodDisruptionBudget"]["spec"]["selector"]["matchLabels"] == selectors
+        assert resources["Ingress"]["spec"]["rules"][0]["http"]["paths"][0]["backend"]["service"]["name"] == resources["Service"]["metadata"]["name"]
 
         assert resources["PodDisruptionBudget"]["spec"][
             "maxUnavailable"
@@ -174,7 +203,10 @@ for overlay, kinds in expected.items():
         assert hpa["minReplicas"] == 3
         assert hpa["maxReplicas"] == 10
 
-        assert hpa["scaleTargetRef"]["name"] == "meeps-api"
+        assert hpa["scaleTargetRef"]["name"] == "users-posts-api"
+        assert hpa["scaleTargetRef"]["name"] == workload["metadata"]["name"]
+        policy_selector = resources["NetworkPolicy"]["spec"]["podSelector"]["matchLabels"]
+        assert all(labels.get(key) == value for key, value in policy_selector.items())
 
         ingress = resources["Ingress"]
 
@@ -193,6 +225,7 @@ for overlay, kinds in expected.items():
         spc = resources["SecretProviderClass"]["spec"]
 
         assert spc["parameters"]["usePodIdentity"] == "true"
+        assert spc["parameters"]["region"] == "eu-north-1"
 
         assert "meeps/eks-helm/prod/database" in (
             spc["parameters"]["objects"]

@@ -7,7 +7,7 @@ module "application_pod_identity" {
   cluster_arn  = module.eks_control_plane.cluster_arn
 
   namespace            = "meeps-dev"
-  service_account_name = "meeps-api"
+  service_account_name = "users-posts-sa"
 
   secret_name = "meeps/eks-helm/${var.environment}/database"
 

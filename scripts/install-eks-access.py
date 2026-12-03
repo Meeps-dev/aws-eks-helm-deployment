@@ -5,36 +5,43 @@ This installer makes no AWS calls. It never prints kubeconfig or shell contents.
 """
 
 import argparse
-from datetime import datetime, timezone
+import importlib.util
 import json
 import os
-from pathlib import Path
 import shlex
 import shutil
 import stat
 import subprocess
 import sys
 import tempfile
-
+from datetime import datetime, timezone
+from pathlib import Path
 
 BEGIN = "# >>> meeps EKS automatic access >>>"
 END = "# <<< meeps EKS automatic access <<<"
-CANONICAL_RELATIVE = Path("infrastructure/terraform/environments/dev/kubeconfig-eks-helm")
-EXPECTED_CONTEXT = "meeps-eks-helm-dev"
+LEGACY_CANONICAL_RELATIVE = Path("infrastructure/terraform/environments/dev/kubeconfig-eks-helm")
+
+_target_spec = importlib.util.spec_from_file_location("meeps_eks_target", Path(__file__).with_name("eks_target.py"))
+_target_module = importlib.util.module_from_spec(_target_spec)
+_target_spec.loader.exec_module(_target_module)
+load_target = _target_module.load_target
+TargetConfigurationError = _target_module.TargetConfigurationError
 
 
 class InstallationError(Exception):
     pass
 
 
-def validate_context(path):
+def validate_context(path, expected_context=None):
+    if expected_context is None:
+        expected_context = load_target()["context"]
     result = subprocess.run(
         ["kubectl", "--kubeconfig", str(path), "config", "current-context"],
-        capture_output=True, text=True, timeout=15,
+        capture_output=True, text=True, timeout=15, check=False,
     )
-    if result.returncode or result.stdout.strip() != EXPECTED_CONTEXT:
+    if result.returncode or result.stdout.strip() != expected_context:
         raise InstallationError(
-            f"The canonical kubeconfig must select {EXPECTED_CONTEXT}; "
+            f"The canonical kubeconfig must select {expected_context}; "
             "repair that local config before installing."
         )
 
@@ -68,17 +75,40 @@ def updated_shell_text(original, block):
     return original[:start] + block + original[finish:]
 
 
-def alias_needed(path, canonical):
+def alias_change(path, canonical, legacy):
     if path.is_symlink():
         if path.resolve() == canonical:
-            return False
+            return None
+        if legacy is not None and path.resolve() == legacy:
+            return {"path": path, "previous_target": os.readlink(path)}
         raise InstallationError(f"Refusing to replace a conflicting kubeconfig alias: {path}")
     if path.exists():
         raise InstallationError(
             f"Refusing to overwrite an existing kubeconfig: {path}. "
             "It may contain other cluster contexts; merge it explicitly first."
         )
-    return True
+    return {"path": path, "previous_target": None}
+
+
+def write_alias(path, target, previous_target=None):
+    """Create a link, or atomically replace the exact project-owned old link."""
+    if previous_target is None:
+        path.symlink_to(target)
+        return
+    if not path.is_symlink() or os.readlink(path) != previous_target:
+        raise InstallationError(f"Kubeconfig alias changed during installation: {path}")
+    descriptor, temporary = tempfile.mkstemp(prefix=".eks-alias-", dir=path.parent)
+    os.close(descriptor)
+    temporary = Path(temporary)
+    try:
+        temporary.unlink()
+        temporary.symlink_to(target)
+        if not path.is_symlink() or os.readlink(path) != previous_target:
+            raise InstallationError(f"Kubeconfig alias changed during installation: {path}")
+        os.replace(temporary, path)
+    finally:
+        if temporary.is_symlink() or temporary.exists():
+            temporary.unlink()
 
 
 def atomic_write(path, content, mode):
@@ -95,10 +125,14 @@ def atomic_write(path, content, mode):
             os.unlink(temporary)
 
 
-def install(project_root, home, *, validate_context_fn=validate_context):
+def install(project_root, home, *, validate_context_fn=None):
     project_root = Path(project_root).resolve()
     home = Path(home).resolve()
-    canonical = project_root / CANONICAL_RELATIVE
+    try:
+        target = load_target(project_root, require_files=True)
+    except TargetConfigurationError as exc:
+        raise InstallationError(str(exc)) from exc
+    canonical = target["kubeconfig"]
     hook = project_root / "scripts/eks-shell.sh"
     access_script = project_root / "scripts/eks-access.py"
     if not canonical.is_file() or canonical.stat().st_size == 0:
@@ -112,11 +146,18 @@ def install(project_root, home, *, validate_context_fn=validate_context):
         raise InstallationError("The shell hook, access helper, and client shims must exist before installation.")
     if not all(os.access(path, os.X_OK) for path in shims):
         raise InstallationError("The client shims must be executable before installation.")
-    validate_context_fn(canonical)
+    if validate_context_fn is None:
+        validate_context(canonical, target["context"])
+    else:
+        validate_context_fn(canonical)
 
     root_alias = project_root / "kubeconfig-eks-helm"
     default_alias = home / ".kube/config"
-    aliases = [path for path in (root_alias, default_alias) if alias_needed(path, canonical)]
+    legacy = (project_root / LEGACY_CANONICAL_RELATIVE).resolve()
+    if not legacy.is_relative_to(project_root):
+        legacy = None
+    aliases = [change for path in (root_alias, default_alias)
+               if (change := alias_change(path, canonical, legacy)) is not None]
     shell_rc = home / ".zshrc"
     if shell_rc.is_symlink():
         raise InstallationError("Refusing to replace a symlinked .zshrc; add the documented hook to its target explicitly.")
@@ -131,7 +172,7 @@ def install(project_root, home, *, validate_context_fn=validate_context):
     if not aliases and not shell_changed and not mode_changed:
         return {"changed": False, "canonical": str(canonical), "backup": None}
 
-    backup_parent = canonical.parent / ".terraform/eks-access/install-backup"
+    backup_parent = target["terraform_root"] / ".terraform/eks-access/install-backup"
     backup_parent.mkdir(parents=True, mode=0o700, exist_ok=True)
     backup = backup_parent / (datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S.%fZ") + f"-{os.getpid()}")
     backup.mkdir(mode=0o700)
@@ -141,7 +182,11 @@ def install(project_root, home, *, validate_context_fn=validate_context):
     manifest = {
         "canonical": str(canonical),
         "canonical_previous_mode": oct(old_config_mode),
-        "created_aliases": [str(path) for path in aliases],
+        "created_aliases": [str(change["path"]) for change in aliases if change["previous_target"] is None],
+        "replaced_aliases": [
+            {"path": str(change["path"]), "previous_target": change["previous_target"]}
+            for change in aliases if change["previous_target"] is not None
+        ],
         "shell_rc": str(shell_rc),
         "shell_rc_existed": original is not None,
         "shell_rc_previous_mode": oct(old_rc_mode) if old_rc_mode is not None else None,
@@ -149,23 +194,32 @@ def install(project_root, home, *, validate_context_fn=validate_context):
     (backup / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     (backup / "manifest.json").chmod(0o600)
 
-    created = []
+    for index, change in enumerate(aliases):
+        if change["previous_target"] is not None:
+            (backup / f"alias-{index}.before").symlink_to(change["previous_target"])
+
+    changed_aliases = []
     wrote_rc = False
     try:
         canonical.chmod(0o600)
-        for alias in aliases:
+        for change in aliases:
+            alias = change["path"]
             alias.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
             # The project alias remains usable if the repository is moved together.
-            target = os.path.relpath(canonical, alias.parent) if alias == root_alias else str(canonical)
-            alias.symlink_to(target)
-            created.append(alias)
+            alias_target = os.path.relpath(canonical, alias.parent) if alias == root_alias else str(canonical)
+            write_alias(alias, alias_target, change["previous_target"])
+            changed_aliases.append({**change, "target": alias_target})
         if shell_changed:
             atomic_write(shell_rc, replacement, old_rc_mode or 0o600)
             wrote_rc = True
-    except (OSError, ValueError):
-        for alias in reversed(created):
-            if alias.is_symlink() and alias.resolve() == canonical:
-                alias.unlink()
+    except (OSError, ValueError, InstallationError):
+        for change in reversed(changed_aliases):
+            alias = change["path"]
+            if alias.is_symlink() and os.readlink(alias) == change["target"]:
+                if change["previous_target"] is None:
+                    alias.unlink()
+                else:
+                    write_alias(alias, change["previous_target"], change["target"])
         if wrote_rc and shell_rc.read_text(encoding="utf-8") == replacement:
             if original is None:
                 shell_rc.unlink()

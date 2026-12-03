@@ -4,10 +4,11 @@
 import argparse
 import copy
 import fcntl
+import importlib.util
 import ipaddress
 import json
 import os
-from pathlib import Path
+import re
 import shutil
 import signal
 import subprocess
@@ -15,16 +16,21 @@ import sys
 import tempfile
 import time
 from datetime import datetime, timezone
-
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-TF_ROOT = ROOT / "infrastructure/terraform/environments/dev"
+_target_spec = importlib.util.spec_from_file_location("eks_access_target_config", Path(__file__).with_name("eks_target.py"))
+_target_module = importlib.util.module_from_spec(_target_spec)
+_target_spec.loader.exec_module(_target_module)
+_initial_target = _target_module.load_target(ROOT)
+TF_ROOT = _initial_target["terraform_root"]
 VARIABLES = TF_ROOT / "local.auto.tfvars.json"
-CANONICAL_KUBECONFIG = TF_ROOT / "kubeconfig-eks-helm"
+CANONICAL_KUBECONFIG = _initial_target["kubeconfig"]
 ACCESS_DIR = TF_ROOT / ".terraform/eks-access"
-CLUSTER = "meeps-eks-helm-dev-eks"
-REGION = "eu-west-2"
-ACCOUNT = "256748318717"
+CLUSTER = _initial_target["cluster_name"]
+REGION = _initial_target["region"]
+ACCOUNT = _initial_target["account_id"]
+RETIRED_ACCOUNT = "256748318717"
 ADDRESS = "module.eks_control_plane.aws_eks_cluster.this"
 PROVIDER = "registry.terraform.io/hashicorp/aws"
 CIDR_KEY = "cluster_endpoint_public_access_cidrs"
@@ -46,6 +52,99 @@ class PublicIPError(AccessError):
 def require(condition, message):
     if not condition:
         raise AccessError(message)
+
+
+def configure_from_environment(environment=None):
+    """Select an explicitly isolated account configuration at CLI startup only."""
+    global TF_ROOT, VARIABLES, CANONICAL_KUBECONFIG, ACCESS_DIR, REGION, ACCOUNT
+
+    environment = os.environ if environment is None else environment
+    keys = (
+        "MEEPS_EKS_TF_ROOT", "MEEPS_EKS_EXPECTED_ACCOUNT",
+        "MEEPS_EKS_REGION", "MEEPS_EKS_KUBECONFIG",
+    )
+    if not any(key in environment for key in keys):
+        return
+    require(all(isinstance(environment.get(key), str) and environment[key] for key in keys),
+            "Set all four MEEPS_EKS_TF_ROOT, MEEPS_EKS_EXPECTED_ACCOUNT, MEEPS_EKS_REGION, and MEEPS_EKS_KUBECONFIG together")
+
+    account = environment["MEEPS_EKS_EXPECTED_ACCOUNT"]
+    region = environment["MEEPS_EKS_REGION"]
+    require(re.fullmatch(r"[0-9]{12}", account) is not None,
+            "MEEPS_EKS_EXPECTED_ACCOUNT must contain exactly 12 digits")
+    require(re.fullmatch(r"[a-z]{2}(?:-[a-z]+)+-[0-9]+", region) is not None,
+            "MEEPS_EKS_REGION must be an AWS Region code")
+
+    terraform_root = Path(environment["MEEPS_EKS_TF_ROOT"])
+    kubeconfig = Path(environment["MEEPS_EKS_KUBECONFIG"])
+    require(terraform_root.is_absolute() and kubeconfig.is_absolute(),
+            "EKS configuration paths must be absolute")
+    try:
+        terraform_root = terraform_root.resolve(strict=True)
+        kubeconfig = kubeconfig.resolve(strict=True)
+    except OSError as exc:
+        raise AccessError("EKS configuration paths must already exist") from exc
+    repository = ROOT.resolve()
+    require(terraform_root.is_relative_to(repository) and kubeconfig.is_relative_to(repository),
+            "EKS configuration paths must stay inside this repository")
+    require(terraform_root.is_dir() and kubeconfig.is_file(),
+            "Expected an existing Terraform directory and kubeconfig file")
+    source_root = (repository / "infrastructure/terraform/environments/dev").resolve()
+    require(account == RETIRED_ACCOUNT or terraform_root != source_root,
+            "A different AWS account requires a separate destination Terraform root")
+
+    variables_path = terraform_root / "local.auto.tfvars.json"
+    try:
+        variables_path = variables_path.resolve(strict=True)
+        require(variables_path.is_relative_to(terraform_root),
+                "Destination variables must stay inside the selected Terraform root")
+        variables = json.loads(variables_path.read_text())
+    except (OSError, ValueError) as exc:
+        raise AccessError("The selected local.auto.tfvars.json must exist and contain valid JSON") from exc
+    require(isinstance(variables, dict)
+            and variables.get("expected_aws_account_id") == account
+            and variables.get("aws_region") == region,
+            "Destination Terraform account and Region must match the explicit EKS configuration")
+
+    # Commit the selection only after every path and identity check succeeds.
+    TF_ROOT = terraform_root
+    VARIABLES = variables_path
+    CANONICAL_KUBECONFIG = kubeconfig
+    ACCESS_DIR = terraform_root / ".terraform/eks-access"
+    REGION = region
+    ACCOUNT = account
+
+
+def configure_active_target(environment=None):
+    """CLI calls default to the tracked destination, never the retired account."""
+    global CLUSTER
+    environment = os.environ if environment is None else environment
+    keys = ("MEEPS_EKS_TF_ROOT", "MEEPS_EKS_EXPECTED_ACCOUNT",
+            "MEEPS_EKS_REGION", "MEEPS_EKS_KUBECONFIG")
+    if any(key in environment for key in keys):
+        configure_from_environment(environment)
+        return
+    try:
+        target = _target_module.load_target(ROOT, require_files=True)
+    except ValueError as exc:
+        raise AccessError(str(exc)) from exc
+    selection = {
+        "MEEPS_EKS_TF_ROOT": str(target["terraform_root"]),
+        "MEEPS_EKS_EXPECTED_ACCOUNT": target["account_id"],
+        "MEEPS_EKS_REGION": target["region"],
+        "MEEPS_EKS_KUBECONFIG": str(target["kubeconfig"]),
+    }
+    configure_from_environment(selection)
+    CLUSTER = target["cluster_name"]
+    for key in ("AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_SESSION_TOKEN",
+                "AWS_SECURITY_TOKEN", "TF_DATA_DIR", "TF_WORKSPACE"):
+        environment.pop(key, None)
+    for key in list(environment):
+        if key.startswith("TF_CLI_ARGS"):
+            environment.pop(key)
+    environment.update(selection)
+    environment.update(AWS_PROFILE=target["profile"], AWS_REGION=target["region"],
+                       AWS_DEFAULT_REGION=target["region"], AWS_PAGER="", AWS_CLI_AUTO_PROMPT="off")
 
 
 def log(message):
@@ -153,7 +252,7 @@ def validate_endpoint_plan(plan, expected_arn, desired_cidrs):
 
 
 def run_json(args, timeout=180, env=None):
-    result = subprocess.run(args, capture_output=True, text=True, timeout=timeout, env=env)
+    result = subprocess.run(args, capture_output=True, text=True, timeout=timeout, env=env, check=False)
     require(result.returncode == 0, f"{args[0]} read failed; check AWS credentials/network or the selected kubeconfig")
     try:
         return json.loads(result.stdout)
@@ -193,7 +292,7 @@ def public_ip():
                     "--proto", "=https", "--max-filesize", "128",
                     "--connect-timeout", str(min(3.0, timeout)),
                     "--max-time", str(timeout), url,
-                ], capture_output=True, text=True, timeout=timeout + 0.25)
+                ], capture_output=True, text=True, timeout=timeout + 0.25, check=False)
                 if result.returncode:
                     failures[host] = descriptions.get(result.returncode, f"curl error {result.returncode}")
                     continue
@@ -441,14 +540,17 @@ def main():
     preflight.add_argument("--client", choices=("kubectl", "helm"), required=True)
     preflight.add_argument("client_args", nargs=argparse.REMAINDER)
     args = parser.parse_args()
+    if args.mode == "preflight" and os.environ.get("MEEPS_EKS_AUTO_REFRESH") == "0":
+        return
+    configure_active_target()
     if args.mode == "preflight":
-        if os.environ.get("MEEPS_EKS_AUTO_REFRESH") == "0":
-            return
         client_args = args.client_args[1:] if args.client_args[:1] == ["--"] else args.client_args
         if not preflight_target(args.client, client_args):
             return
     if args.mode == "status":
         live = aws_cluster()
+        require(live.get("arn") == f"arn:aws:eks:{REGION}:{ACCOUNT}:cluster/{CLUSTER}",
+                "AWS credentials target a different account/cluster")
         print(json.dumps({"cluster": live["arn"], "current_public_ip": public_ip(),
                           "allowed_cidrs": live["resourcesVpcConfig"]["publicAccessCidrs"],
                           "kubeconfig": str(CANONICAL_KUBECONFIG)}, indent=2))

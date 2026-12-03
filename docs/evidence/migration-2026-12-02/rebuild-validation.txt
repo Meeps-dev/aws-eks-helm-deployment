@@ -1,0 +1,48 @@
+AWS destination rebuild verified on 2 December 2026
+
+Destination account: 753833838884
+Region: eu-north-1 (Stockholm)
+Application source directory: application/users-posts-app/
+ECR repository: users-posts-app
+Image tag: migration-20261202
+Verified image digest: sha256:5d345a99038ffc61645d72a2483c5cb2e6a28ec69719364c0595570451b53e3b
+Image platform: linux/amd64
+Image runtime user: app:app
+
+Infrastructure:
+- Independent encrypted, versioned, private S3 Terraform state bucket: created
+- State bootstrap: 5 resources added, 0 changed, 0 destroyed
+- Destination infrastructure: 57 resources added, 0 changed, 0 destroyed
+- EKS Kubernetes 1.36: active
+- Worker nodes: 2 ready, t3.small, separate Availability Zones
+- Worker security: private subnets, no public IP or SSH key, IMDSv2 required,
+  metadata hop limit 1, encrypted 30 GiB GP3 root volumes, tags verified
+- Private RDS PostgreSQL 15.20: created with encrypted storage
+- Pod Identity, managed CSI secret provider and regional RDS CA: configured
+- Endpoint access: restricted to current public IPv4 /32; guarded refresh verified
+
+Application:
+- AWS Load Balancer Controller: deployed, 2/2 replicas ready
+- Helm release meeps-api in meeps-dev: deployed, 2/2 replicas ready
+- Database strategy: fresh database; old account records were not recovered
+- Application database role and Secrets Manager credentials: initialized
+- VERIFIED_TLS_CONNECTION_PASSED
+- MIGRATION_PERMISSION_PROBE_PASSED
+- Alembic migration Job: completed before enabling API Deployment
+- /health: passed
+- /ready: passed
+- Create/read verification user and post: passed
+- DATABASE_PERSISTENCE_AFTER_RESTART_PASSED
+- NODE_SECURITY_VALIDATION_PASSED
+- Public application ingress: disabled; access through Kubernetes port-forward
+
+Local validation:
+- Application lint and 29 tests: passed
+- 98 script tests: passed
+- Helm lint, Helm rendering, Kustomize rendering and manifest security checks: passed
+- Terraform formatting and validation: passed
+- Final full Terraform plan: no changes; infrastructure matches configuration
+- Final API and controller Deployment queries: both 2/2 ready
+
+The old account and its resources were not modified. Historical evidence was
+retained. No passwords, tokens or database connection strings are in this file.

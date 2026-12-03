@@ -25,5 +25,5 @@ output "secret_name" {
 
 output "association_id" {
   description = "EKS Pod Identity association identifier."
-  value       = aws_eks_pod_identity_association.application.association_id
+  value       = aws_eks_pod_identity_association.application[var.service_account_name].association_id
 }
