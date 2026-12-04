@@ -4,8 +4,10 @@ FROM python:${PYTHON_VERSION}-slim-trixie AS base
 
 RUN apt-get update \
     && apt-get upgrade -y --no-install-recommends \
+    && apt-get install -y --no-install-recommends openssl libssl3t64 \
+    && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' openssl)" ge '3.5.10-1~deb13u1' \
+    && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' libssl3t64)" ge '3.5.10-1~deb13u1' \
     && rm -rf /var/lib/apt/lists/*
-
 # ---------------------------------------------------------
 # Stage 1: Build Python dependencies in an isolated venv
 # ---------------------------------------------------------
