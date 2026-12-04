@@ -150,6 +150,10 @@ for overlay, kinds in expected.items():
     assert mount["mountPath"] == "/mnt/secrets-store"
 
     if workload_kind == "Deployment":
+        assert pod["terminationGracePeriodSeconds"] == 90
+        assert container["lifecycle"]["preStop"]["exec"]["command"] == [
+            "python", "-c", "import time; time.sleep(40)"
+        ]
         assert container["startupProbe"]["httpGet"]["path"] == "/health"
         assert container["livenessProbe"]["httpGet"]["path"] == "/health"
         assert container["readinessProbe"]["httpGet"]["path"] == "/ready"

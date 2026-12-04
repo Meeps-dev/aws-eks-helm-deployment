@@ -4,6 +4,7 @@ metadata:
   name: meeps-dev
   labels:
     environment: dev
+    elbv2.k8s.aws/pod-readiness-gate-inject: enabled
     app.kubernetes.io/part-of: meeps-platform
 
     pod-security.kubernetes.io/enforce: restricted

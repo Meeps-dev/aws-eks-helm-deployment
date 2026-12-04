@@ -1,0 +1,12 @@
+DAY 104 — HTTPS AND DNS
+
+Status: Deferred
+Reason: No available domain under the operator's control.
+
+The existing internet-facing ALB remains restricted
+to the approved operator IPv4 /32 address.
+
+ACM, Route 53 and HTTP-to-HTTPS redirection
+are deferred until a suitable domain is available.
+
+Database TLS verification remains enabled.

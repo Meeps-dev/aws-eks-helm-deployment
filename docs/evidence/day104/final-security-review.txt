@@ -1,0 +1,83 @@
+DAY 104 CHECKPOINT 7 — FINAL SECURITY REVIEW
+Recorded UTC: 2026-12-04T20:44:18.279937+00:00
+Private source snapshot: .git/day104-final/checks-20261204T204109Z
+Security control verification and security acceptance are separate results.
+
+=== FRESH LIVE CONTROLS ===
+Recorded UTC: 2026-12-04T20:41:49.499665+00:00
+FRESH_POD_SECURITY_CONTEXTS_VERIFIED
+RESTRICTED_POD_SECURITY_ADMISSION_VERIFIED
+SECRETS_MANAGER_CSI_AND_POD_IDENTITY_VERIFIED
+DATABASE_TLS_VERIFY_FULL_ACTIVE: BOTH_PODS
+ACTUAL_ALB_HTTP_ACCESS: CURRENT_OPERATOR_IPV4_32_ONLY
+APPLICATION_HTTPS: DEFERRED
+APPLICATION_AUTHENTICATION: NOT_IMPLEMENTED
+NETWORK_POLICY_ENABLED: False
+SECURITY_ACCEPTANCE: PENDING_EXPLICIT_PER_CVE_APPROVAL
+EKS_WORKERS: 2 private t3.small instances, no public IP, private subnets with NAT egress
+WORKER_ROOT_VOLUMES: encrypted 30 GiB gp3 on both instances
+RDS: private, encrypted, isolated subnets, PostgreSQL 15.20, db.t4g.micro, Single-AZ
+RDS_BACKUP_RETENTION_DAYS: 1
+CONTAINER_USER: non-root UID 10001
+LINUX_CAPABILITIES: ALL dropped
+PRIVILEGE_ESCALATION: disabled
+ROOT_FILESYSTEM: read-only
+SECCOMP: RuntimeDefault
+DEFAULT_SERVICEACCOUNT_TOKEN_AUTOMOUNT: disabled
+Database query inspected only this connection TLS state; credentials and connection URLs were not printed.
+
+=== EXACT-IMAGE ECR VERIFICATION ===
+ECR observation UTC: 2026-12-04T20:40:43.538877+00:00
+Both OCI index byte hashes and Linux AMD64 scan mappings were verified against current ECR responses.
+Existing scans were read; no new scan was started.
+
+BASELINE: 753833838884.dkr.ecr.eu-north-1.amazonaws.com/users-posts-app@sha256:8d9da86358a701b26efaacd2394e8b351001cc97cdcc2bc84cdcba78acc70529
+Linux AMD64 child: sha256:7bb1606324cfb682392f97875b1996bbcb097ea7ddfa137474060f26eea6f718
+Scan status: COMPLETE
+Scan completed: 2026-12-04T18:37:16+01:00
+Finding counts: {"HIGH": 4, "MEDIUM": 2}
+Retained immutable tag: fc07d6726523093b27dc170d81813cc1a13efbf7
+HIGH | CVE-2026-78409 | util-linux | 2.41.5-0+deb13u1
+HIGH | CVE-2026-78408 | util-linux | 2.41.5-0+deb13u1
+MEDIUM | CVE-2026-3184 | util-linux | 2.41.5-0+deb13u1
+HIGH | CVE-2026-76642 | util-linux | 2.41.5-0+deb13u1
+MEDIUM | CVE-2026-91094 | dpkg | 1.22.22
+HIGH | CVE-2026-78410 | util-linux | 2.41.5-0+deb13u1
+
+CANDIDATE: 753833838884.dkr.ecr.eu-north-1.amazonaws.com/users-posts-app@sha256:3210da41c16936cb84b568ac0f578f28602172e76aee9a63c4f63f78d5bd7702
+Linux AMD64 child: sha256:e4e00f1e9adc2e940a530536566f44d1a51753f88bd50b69416952d11e205c35
+Scan status: COMPLETE
+Scan completed: 2026-12-04T19:38:17+01:00
+Finding counts: {"HIGH": 4, "MEDIUM": 2}
+Retained immutable tag: 0a1db87d4dfbfdf1d9bbd5ca48e2738bada31e73
+MEDIUM | CVE-2026-3184 | util-linux | 2.41.5-0+deb13u1
+HIGH | CVE-2026-78409 | util-linux | 2.41.5-0+deb13u1
+MEDIUM | CVE-2026-91094 | dpkg | 1.22.22
+HIGH | CVE-2026-76642 | util-linux | 2.41.5-0+deb13u1
+HIGH | CVE-2026-78408 | util-linux | 2.41.5-0+deb13u1
+HIGH | CVE-2026-78410 | util-linux | 2.41.5-0+deb13u1
+
+=== APPROVAL AND LIMITATIONS ===
+SECURITY_ACCEPTANCE: PENDING
+Existing approval: .git/day104-rollback/security-approval.txt
+UNFILLED_CVE_PLACEHOLDER: [insert verified CVEs]
+The existing text does not establish complete per-CVE acceptance for the deployed digest. No new approval was asserted.
+Recorded restricted-lab exception deadline: 2026-12-05 23:59 UTC (2026-12-06 00:59 WAT), or lab completion, whichever comes first.
+The recorded deadline is not a new approval or extension. Remediate and reassess before operation beyond it.
+Client HTTPS/DNS: deferred; no operator-controlled domain is available.
+Application authentication: not implemented.
+Development NetworkPolicy: disabled in live values.
+HTTP client transport, unauthenticated API and residual vulnerability findings remain production-readiness limitations.
+Historical Day103 IAM simulation and credential-leak checks are separate evidence; they were not re-run in this snapshot.
+
+=== HOSTED CI CONTEXT ===
+Committed HEAD: 0a1db87d4dfbfdf1d9bbd5ca48e2738bada31e73
+Platform Validation push run10 previously verified completed/success for this exact HEAD in this chat.
+[Hosted CI run](https://github.com/Meeps-dev/aws-eks-helm-deployment/actions/runs/47399493503)
+Preexisting uncommitted changes and the new evidence documents are outside that hosted run.
+Current tracked manifest rendering and security checks passed locally; see final-packaging-validation.txt.
+
+=== PRIVATE SOURCE ARTIFACTS ===
+Fresh ECR lookup, OCI manifests, child scans and image details are retained under .git/day104-final/checks-20261204T204109Z/image-security/.
+Fresh infrastructure metadata is retained under .git/day104-final/checks-20261204T204109Z/cost/.
+Original baseline/candidate image scans and approval remain unchanged in .git/day104-rollback/.

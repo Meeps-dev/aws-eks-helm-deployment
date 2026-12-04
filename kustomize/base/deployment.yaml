@@ -33,7 +33,7 @@ spec:
       serviceAccountName: users-posts-sa
       automountServiceAccountToken: false
 
-      terminationGracePeriodSeconds: 45
+      terminationGracePeriodSeconds: 90
 
       nodeSelector:
         kubernetes.io/os: linux
@@ -83,6 +83,14 @@ spec:
             - "8000"
             - --timeout-graceful-shutdown
             - "30"
+
+          lifecycle:
+            preStop:
+              exec:
+                command:
+                  - python
+                  - -c
+                  - "import time; time.sleep(40)"
 
           ports:
             - name: http

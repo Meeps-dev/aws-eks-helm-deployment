@@ -1,0 +1,171 @@
+DAY 104 — CONTROLLED HELM ROLLBACK: FAILED AVAILABILITY ACCEPTANCE
+Recorded: 2026-12-04T20:18:32.487592+00:00
+
+EXPERIMENT_OUTCOME: AVAILABILITY_ACCEPTANCE_FAILED
+RECOVERY_OUTCOME: PROTECTED_BASELINE_RESTORED_AND_CURRENTLY_VERIFIED
+Existing experiment discovered; no new upgrade or rollback was executed during this verification.
+Original CSV and summary preserved without modification. No repeat experiment was attempted.
+
+=== OBSERVED AVAILABILITY ===
+First sample UTC: 2026-12-04T19:59:40.185344+00:00
+Last sample UTC: 2026-12-04T20:07:17.884158+00:00
+TOTAL_REQUESTS: 319
+SUCCESSFUL_REQUESTS: 317
+FAILED_REQUESTS: 2
+OBSERVED_SUCCESS_RATE_PERCENT: 99.373
+baseline samples: 7 failures: 0
+upgrade samples: 122 failures: 1
+candidate-steady samples: 3 failures: 1
+rollback samples: 110 failures: 0
+post-rollback samples: 77 failures: 0
+Failed probe rows: [{"timestamp_utc": "2026-12-04T20:01:06.560517+00:00", "phase": "upgrade", "http_status": "0", "latency_ms": "6260.6", "success": "False", "error": "TimeoutError"}, {"timestamp_utc": "2026-12-04T20:03:08.466745+00:00", "phase": "candidate-steady", "http_status": "0", "latency_ms": "5182.22", "success": "False", "error": "TimeoutError"}]
+Both failed probes ended in TimeoutError without an HTTP response. The CSV does not establish their cause.
+
+=== HOSTED CI ===
+Platform Validation, push run 10: completed / success (verified through GitHub connector).
+Commit: 0a1db87d4dfbfdf1d9bbd5ca48e2738bada31e73
+Run: https://github.com/Meeps-dev/aws-eks-helm-deployment/actions/runs/47399493503
+This CI result covers the committed source; preexisting uncommitted changes are outside that run.
+
+=== PROTECTED BASELINE ===
+Revision: 5
+Image: 753833838884.dkr.ecr.eu-north-1.amazonaws.com/users-posts-app@sha256:8d9da86358a701b26efaacd2394e8b351001cc97cdcc2bc84cdcba78acc70529
+
+=== CANDIDATE IMAGE ===
+753833838884.dkr.ecr.eu-north-1.amazonaws.com/users-posts-app@sha256:3210da41c16936cb84b568ac0f578f28602172e76aee9a63c4f63f78d5bd7702
+
+=== EXISTING IMAGE SECURITY REVIEW ===
+
+=== BASELINE IMAGE ===
+Published image: 753833838884.dkr.ecr.eu-north-1.amazonaws.com/users-posts-app@sha256:8d9da86358a701b26efaacd2394e8b351001cc97cdcc2bc84cdcba78acc70529
+Scanned digest: sha256:7bb1606324cfb682392f97875b1996bbcb097ea7ddfa137474060f26eea6f718
+Severity counts: {'HIGH': 4, 'MEDIUM': 2}
+HIGH | CVE-2026-78409 | util-linux | 2.41.5-0+deb13u1
+HIGH | CVE-2026-78408 | util-linux | 2.41.5-0+deb13u1
+MEDIUM | CVE-2026-3184 | util-linux | 2.41.5-0+deb13u1
+HIGH | CVE-2026-76642 | util-linux | 2.41.5-0+deb13u1
+MEDIUM | CVE-2026-91094 | dpkg | 1.22.22
+HIGH | CVE-2026-78410 | util-linux | 2.41.5-0+deb13u1
+
+=== CANDIDATE IMAGE ===
+Published image: 753833838884.dkr.ecr.eu-north-1.amazonaws.com/users-posts-app@sha256:3210da41c16936cb84b568ac0f578f28602172e76aee9a63c4f63f78d5bd7702
+Scanned digest: sha256:e4e00f1e9adc2e940a530536566f44d1a51753f88bd50b69416952d11e205c35
+Severity counts: {'HIGH': 4, 'MEDIUM': 2}
+MEDIUM | CVE-2026-3184 | util-linux | 2.41.5-0+deb13u1
+HIGH | CVE-2026-78409 | util-linux | 2.41.5-0+deb13u1
+MEDIUM | CVE-2026-91094 | dpkg | 1.22.22
+HIGH | CVE-2026-76642 | util-linux | 2.41.5-0+deb13u1
+HIGH | CVE-2026-78408 | util-linux | 2.41.5-0+deb13u1
+HIGH | CVE-2026-78410 | util-linux | 2.41.5-0+deb13u1
+BOTH_IMAGE_SCANS_COMPLETED
+
+=== EXISTING SECURITY APPROVAL RECORD ===
+Recorded: Fri Dec  4 19:58:06 UTC 2026
+753833838884.dkr.ecr.eu-north-1.amazonaws.com/users-posts-app@sha256:8d9da86358a701b26efaacd2394e8b351001cc97cdcc2bc84cdcba78acc70529
+753833838884.dkr.ecr.eu-north-1.amazonaws.com/users-posts-app@sha256:3210da41c16936cb84b568ac0f578f28602172e76aee9a63c4f63f78d5bd7702
+Both image digests reviewed against their respective ECR vulnerability findings. Accepted residual CVEs: [insert verified CVEs]. Existing non-root execution, dropped capabilities, restricted PSA, read-only filesystem and operator-only ALB access remain enforced. Synthetic lab data only. Temporary exception expires December 5, 2026, at 23:59 UTC, or upon lab completion, whichever comes first. Not approved for production.
+REVIEW_RECORD_HAS_UNFILLED_CVE_PLACEHOLDER: True
+The existing record is reproduced as found; this verification does not assert a new security approval.
+
+=== ORIGINAL EXPERIMENT SUMMARY (VERBATIM) ===
+VERIFIED_API_VERSION: 1.0.1
+HEALTHY_ALB_TARGETS: 2/2
+DATABASE_RECORDS_PRESERVED
+Recording baseline traffic...
+Deploying v1.0.2...
+FAILED_PROBE: ['2026-12-04T20:01:06.560517+00:00', 'upgrade', 0, 6260.6, False, 'TimeoutError']
+Release "users-posts-dev" has been upgraded. Happy Helming!
+NAME: users-posts-dev
+LAST DEPLOYED: Fri Dec  4 21:00:04 2026
+NAMESPACE: meeps-dev
+STATUS: deployed
+REVISION: 6
+DESCRIPTION: Upgrade complete
+TEST SUITE: None
+NOTES:
+Meeps Users and Posts API
+
+Release: users-posts-dev
+Namespace: meeps-dev
+
+Image: 753833838884.dkr.ecr.eu-north-1.amazonaws.com/users-posts-app@sha256:3210da41c16936cb84b568ac0f578f28602172e76aee9a63c4f63f78d5bd7702
+
+Application Deployment enabled.
+
+Service:
+  users-posts-svc:80
+
+Health endpoints:
+  /
+  /health
+  /ready
+
+Secret delivery uses AWS Secrets Manager and the Secrets Store CSI Driver.
+
+Use a verified ECR repository URI before installing this chart.
+deployment "users-posts-api" successfully rolled out
+VERIFIED_API_VERSION: 1.0.2
+HEALTHY_ALB_TARGETS: 2/2
+DATABASE_RECORDS_PRESERVED
+Restoring protected Helm revision: 5
+FAILED_PROBE: ['2026-12-04T20:03:08.466745+00:00', 'candidate-steady', 0, 5182.22, False, 'TimeoutError']
+Rollback was a success! Happy Helming!
+deployment "users-posts-api" successfully rolled out
+VERIFIED_API_VERSION: 1.0.1
+HEALTHY_ALB_TARGETS: 2/2
+DATABASE_RECORDS_PRESERVED
+NEW_HELM_REVISION: 7
+PROTECTED_BASELINE_RESTORED
+
+=== AVAILABILITY RESULTS ===
+baseline samples: 7 failures: 0
+upgrade samples: 122 failures: 1
+candidate-steady samples: 3 failures: 1
+rollback samples: 110 failures: 0
+post-rollback samples: 77 failures: 0
+TOTAL_REQUESTS: 319
+SUCCESSFUL_REQUESTS: 317
+FAILED_REQUESTS: 2
+OBSERVED_SUCCESS_RATE_PERCENT: 99.373
+
+=== READ-ONLY CURRENT RECOVERY VERIFICATION AND HELM HISTORY ===
+Environment restored.
+Account: 753833838884
+Region: eu-north-1
+Context: users-posts-app-stockholm
+CHECK_DIR: /tmp/eks-helm-validation.VKZbbM
+EKS_CONTEXT_LOADED
+READ_ONLY_RECOVERY_CHECK_UTC: 2026-12-04T20:16:25.399019+00:00
+LIVE_RELEASE: {"revision": 7, "status": "deployed"}
+RELEASE_DEPLOYED: True
+RESTORATION_IS_A_NEW_REVISION: True
+RESTORED_VALUES_EQUAL_PROTECTED_BASELINE: True
+LIVE_HELM_HISTORY: [{"revision": 1, "updated": "2026-12-02T12:51:09.312312+01:00", "status": "superseded", "chart": "users-posts-chart-0.1.0", "app_version": "1.0.0", "description": "Install complete"}, {"revision": 2, "updated": "2026-12-04T13:06:16.082805+01:00", "status": "superseded", "chart": "users-posts-chart-0.1.0", "app_version": "1.0.0", "description": "Upgrade complete"}, {"revision": 3, "updated": "2026-12-04T17:09:55.804685+01:00", "status": "superseded", "chart": "users-posts-chart-0.1.0", "app_version": "1.0.0", "description": "Upgrade complete"}, {"revision": 4, "updated": "2026-12-04T18:43:27.061594+01:00", "status": "superseded", "chart": "users-posts-chart-0.1.0", "app_version": "1.0.0", "description": "Upgrade complete"}, {"revision": 5, "updated": "2026-12-04T19:02:05.672592+01:00", "status": "superseded", "chart": "users-posts-chart-0.1.0", "app_version": "1.0.0", "description": "Upgrade complete"}, {"revision": 6, "updated": "2026-12-04T21:00:04.127736+01:00", "status": "superseded", "chart": "users-posts-chart-0.1.0", "app_version": "1.0.0", "description": "Upgrade complete"}, {"revision": 7, "updated": "2026-12-04T21:03:41.690268+01:00", "status": "deployed", "chart": "users-posts-chart-0.1.0", "app_version": "1.0.0", "description": "Rollback to 5"}]
+EXACTLY_TWO_API_PODS: True
+PODS_USE_PROTECTED_BASELINE_IMAGE: True
+NO_PODS_TERMINATING: True
+TERMINATION_GRACE_90_SECONDS: True
+PRESTOP_DELAY_40_SECONDS: True
+API_POD_COMMAND: {"pod": "users-posts-api-5cc77599f6-phmsl", "command": ["python", "-m", "uvicorn"], "args": ["app.main:app", "--host", "0.0.0.0", "--port", "8000", "--timeout-graceful-shutdown", "30"]}
+API_POD_COMMAND: {"pod": "users-posts-api-5cc77599f6-z55dq", "command": ["python", "-m", "uvicorn"], "args": ["app.main:app", "--host", "0.0.0.0", "--port", "8000", "--timeout-graceful-shutdown", "30"]}
+GRACEFUL_SHUTDOWN_SETTING_30_SECONDS: True
+API_PODS_AND_ALB_READINESS_GATES_READY: True
+EXACTLY_TWO_HEALTHY_ALB_TARGETS: True
+ALB_TARGETS_MATCH_API_POD_IPS: True
+ALB_DNS_UNCHANGED: True
+CURRENT_API_VERSION: 1.0.1
+API_VERSION_IS_1_0_1: True
+READINESS_ENDPOINT_HEALTHY: True
+DATABASE_USER_PRESERVED: True
+DATABASE_POST_PRESERVED: True
+READ_ONLY_RECOVERY_VERIFICATION_PASSED: True
+
+=== PRIVATE DESTINATION CONFIGURATION ===
+All Step 6.6 selected keys already equal the protected baseline: image, ingress, terminationGracePeriodSeconds, preStopDelaySeconds, gracefulShutdownTimeoutSeconds
+Step 6.6 synchronization was not executed because the required experiment success gate is absent.
+
+=== EVIDENCE INTEGRITY ===
+Original availability.csv SHA256: 4d82f57275944c20b2003df13e291ab48ece9b8d07d9442f8a9c9a01416091e4
+Original rollback-summary.txt SHA256: be0d4b9c95b9d58ea299af052a06988a4753e53e80cba19f44f711027f3dd5f1
+helm-rollback-availability.csv is a byte-for-byte copy of the original availability.csv.
+Successful Step 6.7 checkpoint is withheld because the zero-failure acceptance criterion was not met.

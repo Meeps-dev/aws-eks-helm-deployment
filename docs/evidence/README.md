@@ -11,7 +11,8 @@ not current configuration instructions.
 | [day100](day100/README.md) | Original source-account EKS infrastructure checkpoint |
 | [day101](day101/README.md) | Original source-account controller and identity checkpoint |
 | [day102](day102/README.md) | Original source-account Helm/Kustomize and image-delivery checkpoint |
-| [day103](day103/README.md) | Original source-account RDS, credentials and application checkpoint |
+| [day103](day103/README.md) | Original source-account RDS/application captures, plus separately dated [Stockholm security verification](day103/stockholm-security-validation.txt) |
+| [day104](day104/README.md) | Stockholm ingress and graceful replacement; controlled rollback availability acceptance remains pending |
 | [migration-2026-12-02](migration-2026-12-02/README.md) | Stockholm rebuild, pre-cutover script checks and the separately verified naming cutover |
 
 When source-account details appear in the original checkpoints, they refer to

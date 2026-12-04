@@ -1,0 +1,52 @@
+DAY 104 CHECKPOINT 7 — CURRENT TRACKED PACKAGING VALIDATION
+Recorded UTC: 2026-12-04T20:44:18.279937+00:00
+Command: PYTHON="$PWD/.venv/bin/python" bash scripts/validate-packaging.sh
+Scope: current tracked chart and Kustomize configuration; version/image reconciliation remains gated.
+The system Python lacks PyYAML; the existing project virtual environment was used without dependency changes.
+
+=== HELM LINT ===
+==> Linting helm/users-posts-chart
+[INFO] Chart.yaml: icon is recommended
+
+1 chart(s) linted, 0 chart(s) failed
+==> Linting helm/users-posts-chart
+[INFO] Chart.yaml: icon is recommended
+
+1 chart(s) linted, 0 chart(s) failed
+==> Linting helm/users-posts-chart
+[INFO] Chart.yaml: icon is recommended
+
+1 chart(s) linted, 0 chart(s) failed
+HELM_LINT_PASSED
+
+=== HELM RENDERING ===
+HELM_RENDER_PASSED
+
+=== KUSTOMIZE RENDERING ===
+RENDER_PASSED: dev
+RENDER_PASSED: prod
+RENDER_PASSED: dev-migration
+
+=== KUSTOMIZE MANIFEST VALIDATION ===
+dev: 5 resources — PASSED
+prod: 10 resources — PASSED
+dev-migration: 2 resources — PASSED
+KUSTOMIZE_RESOURCE_INVENTORY_PASSED
+KUSTOMIZE_IMMUTABLE_IMAGES_PASSED
+KUSTOMIZE_CONFIGMAP_REFERENCES_PASSED
+KUSTOMIZE_SECURITY_CONFIGURATION_PASSED
+KUSTOMIZE_ENVIRONMENT_SEPARATION_PASSED
+ALL_KUSTOMIZE_VALIDATIONS_PASSED
+
+=== HELM MANIFEST VALIDATION ===
+helm-dev: 4 resources — PASSED
+helm-dev-ingress: 5 resources — PASSED
+helm-prod: 10 resources — PASSED
+helm-migration: 2 resources — PASSED
+HELM_MANIFEST_SECURITY_VALIDATION_PASSED
+HELM_KUSTOMIZE_IMAGE_CONSISTENCY_PASSED
+HELM_SCHEMA_RELEASE_ISOLATION_PASSED
+
+ALL_PACKAGING_VALIDATIONS_PASSED
+
+These checks establish rendering, security and agreement among tracked image references; the tracked digest still differs from the restored live digest.

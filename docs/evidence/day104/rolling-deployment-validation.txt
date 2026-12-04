@@ -1,0 +1,143 @@
+DAY 104 — ROLLING DEPLOYMENT AND GRACEFUL SHUTDOWN
+Recorded: Fri Dec  4 18:14:59 UTC 2026
+
+=== INITIAL IMAGE ROLLOUT ===
+Recording baseline traffic...
+Starting monitored Helm upgrade...
+FAILED_PROBE: ['2026-12-04T17:43:59.866055+00:00', 'upgrade', 502, 335.72, False, 'HTTPError']
+FAILED_PROBE: ['2026-12-04T17:44:29.705448+00:00', 'upgrade', 502, 343.15, False, 'HTTPError']
+deployment "users-posts-api" successfully rolled out
+Recording post-upgrade traffic...
+
+=== AVAILABILITY MEASUREMENT ===
+TOTAL_REQUESTS: 87
+SUCCESSFUL_REQUESTS: 85
+FAILED_REQUESTS: 2
+BASELINE_SAMPLES: 8 FAILURES: 0
+UPGRADE_SAMPLES: 58 FAILURES: 2
+POST-UPGRADE_SAMPLES: 21 FAILURES: 0
+MEDIAN_LATENCY_MS: 350.34
+P95_LATENCY_MS: 480.72
+MAX_LATENCY_MS: 1358.41
+OBSERVED_SUCCESS_RATE_PERCENT: 97.701
+
+=== DIAGNOSTICS ===
+=== CURRENT APPLICATION STATE ===
+NAME                              READY   UP-TO-DATE   AVAILABLE   AGE    CONTAINERS   IMAGES                                                                                                                                  SELECTOR
+deployment.apps/users-posts-api   2/2     2            2           2d5h   api          753833838884.dkr.ecr.eu-north-1.amazonaws.com/users-posts-app@sha256:8d9da86358a701b26efaacd2394e8b351001cc97cdcc2bc84cdcba78acc70529   app.kubernetes.io/component=api,app.kubernetes.io/instance=users-posts-dev,app.kubernetes.io/name=users-posts-chart
+
+NAME                                         DESIRED   CURRENT   READY   AGE     CONTAINERS   IMAGES                                                                                                                                  SELECTOR
+replicaset.apps/users-posts-api-5454dfbff5   0         0         0       2d5h    api          753833838884.dkr.ecr.eu-north-1.amazonaws.com/users-posts-app@sha256:d7a47fab3e9f28c400ed5319dd0336be03b7045d58399ed8aa7ca7cdde229ae8   app.kubernetes.io/component=api,app.kubernetes.io/instance=users-posts-dev,app.kubernetes.io/name=users-posts-chart,pod-template-hash=5454dfbff5
+replicaset.apps/users-posts-api-59f95cc6c5   2         2         2       6m28s   api          753833838884.dkr.ecr.eu-north-1.amazonaws.com/users-posts-app@sha256:8d9da86358a701b26efaacd2394e8b351001cc97cdcc2bc84cdcba78acc70529   app.kubernetes.io/component=api,app.kubernetes.io/instance=users-posts-dev,app.kubernetes.io/name=users-posts-chart,pod-template-hash=59f95cc6c5
+replicaset.apps/users-posts-api-667b8d8778   0         0         0       2d5h    api          753833838884.dkr.ecr.eu-north-1.amazonaws.com/users-posts-app@sha256:d7a47fab3e9f28c400ed5319dd0336be03b7045d58399ed8aa7ca7cdde229ae8   app.kubernetes.io/component=api,app.kubernetes.io/instance=users-posts-dev,app.kubernetes.io/name=users-posts-chart,pod-template-hash=667b8d8778
+
+NAME                                    READY   STATUS      RESTARTS   AGE     IP             NODE                                          NOMINATED NODE   READINESS GATES
+pod/users-posts-api-59f95cc6c5-l895c    1/1     Running     0          6m28s   10.60.27.198   ip-10-60-29-133.eu-north-1.compute.internal   <none>           1/1
+pod/users-posts-api-59f95cc6c5-pvjqg    1/1     Running     0          5m58s   10.60.40.234   ip-10-60-46-42.eu-north-1.compute.internal    <none>           1/1
+pod/users-posts-readiness-drill-bn5m2   0/1     Completed   0          31h     10.60.27.198   ip-10-60-29-133.eu-north-1.compute.internal   <none>           <none>
+
+=== CURRENT API VERSION ===
+1.0.1
+
+=== CURRENT TARGET HEALTH ===
+-------------------------------------
+|       DescribeTargetHealth        |
++---------------+-------+-----------+
+|      IP       | Port  |   State   |
++---------------+-------+-----------+
+|  10.60.40.234 |  8000 |  healthy  |
+|  10.60.27.198 |  8000 |  healthy  |
++---------------+-------+-----------+
+
+=== CONTAINER TERMINATION CONFIGURATION ===
+Grace period: 45
+Lifecycle: None
+Arguments: ['app.main:app', '--host', '0.0.0.0', '--port', '8000', '--timeout-graceful-shutdown', '30']
+
+=== TARGET DEREGISTRATION DELAY ===
+---------------------------------------------------
+|          DescribeTargetGroupAttributes          |
++----------------------------------------+--------+
+|                   Key                  | Value  |
++----------------------------------------+--------+
+|  deregistration_delay.timeout_seconds  |  30    |
++----------------------------------------+--------+
+
+=== CLOUDWATCH ALB ERROR METRICS ===
+--- HTTPCode_ELB_502_Count ---
+[
+    {
+        "Time": "2026-12-04T18:44:00+01:00",
+        "Count": 2.0
+    }
+]
+--- TargetConnectionErrorCount ---
+[
+    {
+        "Time": "2026-12-04T18:44:00+01:00",
+        "Count": 2.0
+    }
+]
+--- HTTPCode_Target_5XX_Count ---
+[]
+
+=== TERMINATION PROTECTION ===
+PROTECTED_POD: users-posts-api-5f56947777-9tzjs
+PRESTOP_DELAY: 40 seconds
+TERMINATION_GRACE_PERIOD: 90 seconds
+ALB_READINESS_GATE: True
+PROTECTED_POD: users-posts-api-5f56947777-pv5mj
+PRESTOP_DELAY: 40 seconds
+TERMINATION_GRACE_PERIOD: 90 seconds
+ALB_READINESS_GATE: True
+HEALTHY_ALB_TARGETS: 2/2
+GRACEFUL_SHUTDOWN_PROTECTION_VERIFIED
+
+=== PROTECTED ROLLING REPLACEMENT ===
+Recording baseline traffic...
+Restarting protected replicas...
+deployment.apps/users-posts-api restarted
+Waiting for deployment "users-posts-api" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "users-posts-api" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "users-posts-api" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "users-posts-api" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "users-posts-api" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "users-posts-api" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "users-posts-api" rollout to finish: 1 old replicas are pending termination...
+deployment "users-posts-api" successfully rolled out
+
+=== REMEDIATION AVAILABILITY RESULTS ===
+TOTAL_REQUESTS: 116
+SUCCESSFUL_REQUESTS: 116
+FAILED_REQUESTS: 0
+baseline samples: 9 failures: 0
+rolling-replacement samples: 49 failures: 0
+post-rollout samples: 58 failures: 0
+MEDIAN_LATENCY_MS: 601.125
+P95_LATENCY_MS: 1205.87
+OBSERVED_SUCCESS_RATE_PERCENT: 100.0
+GRACEFUL_SHUTDOWN_AVAILABILITY_TEST_PASSED
+ZERO_FAILED_REQUESTS_OBSERVED
+
+=== FINAL VALIDATION ===
+NEW_PROTECTED_POD: users-posts-api-5cc77599f6-8hndr
+NEW_PROTECTED_POD: users-posts-api-5cc77599f6-bwx9q
+REPLACEMENT_PODS_VERIFIED
+HEALTHY_ALB_TARGETS: 2/2
+EXTERNAL_API_VERSION: 1.0.1
+ORIGINAL_USER_ID: 4
+ORIGINAL_POST_ID: 3
+DATABASE_PERSISTENCE_VERIFIED
+GRACEFUL_ROLLOUT_FINAL_VALIDATION_PASSED
+
+=== HELM RELEASE HISTORY ===
+REVISION	UPDATED                 	STATUS    	CHART                  	APP VERSION	DESCRIPTION     
+1       	Wed Dec  2 12:51:09 2026	superseded	users-posts-chart-0.1.0	1.0.0      	Install complete
+2       	Fri Dec  4 13:06:16 2026	superseded	users-posts-chart-0.1.0	1.0.0      	Upgrade complete
+3       	Fri Dec  4 17:09:55 2026	superseded	users-posts-chart-0.1.0	1.0.0      	Upgrade complete
+4       	Fri Dec  4 18:43:27 2026	superseded	users-posts-chart-0.1.0	1.0.0      	Upgrade complete
+5       	Fri Dec  4 19:02:05 2026	deployed  	users-posts-chart-0.1.0	1.0.0      	Upgrade complete
+
+Initial image upgrade: 2 failed requests.
+Protected rolling restart: zero failed requests.
+ROLLING_DEPLOYMENT_REMEDIATION_PASSED

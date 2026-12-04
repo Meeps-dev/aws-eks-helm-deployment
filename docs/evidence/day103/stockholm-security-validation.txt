@@ -1,0 +1,66 @@
+DAY 103 — STOCKHOLM SECURITY VALIDATION
+Verified: Thu Dec  3 20:51:55 UTC 2026
+Region: eu-north-1
+
+=== rds-security.txt ===
+ISOLATED_DB_SUBNET: 10.60.49.0/24
+ISOLATED_DB_SUBNET: 10.60.48.0/24
+RDS_PUBLIC_ACCESS: DISABLED
+RDS_STORAGE_ENCRYPTION: ENABLED
+BACKUP_RETENTION_DAYS: 1
+POSTGRESQL_ACCESS: EKS_SECURITY_GROUP_ONLY
+PRIVATE_RDS_SECURITY_VALIDATION_PASSED
+
+=== identity-security.txt ===
+=== ROLE SECURITY CONTEXT ===
+Permissions boundary: None
+
+=== IAM PERMISSION MATRIX ===
+APPLICATION | secretsmanager:GetSecretValue | allowed | PASS
+APPLICATION | secretsmanager:DescribeSecret | allowed | PASS
+APPLICATION | secretsmanager:PutSecretValue | implicitDeny | PASS
+ADMINISTRATOR | secretsmanager:GetSecretValue | implicitDeny | PASS
+ADMINISTRATOR | secretsmanager:DescribeSecret | implicitDeny | PASS
+ADMINISTRATOR | secretsmanager:PutSecretValue | implicitDeny | PASS
+
+LEAST_PRIVILEGE_IAM_VALIDATION_PASSED
+
+=== credential-leakage.txt ===
+POD_CREDENTIAL_LEAKAGE_CHECK_PASSED: users-posts-api-667b8d8778-68sn8
+POD_CREDENTIAL_LEAKAGE_CHECK_PASSED: users-posts-api-667b8d8778-jh6b7
+APPLICATION_LOG_CREDENTIAL_CHECK_PASSED
+GIT_OBJECTS_SCANNED: 956
+CURRENT_CREDENTIALS_ABSENT_FROM_LOCAL_GIT_OBJECTS
+PUBLISHABLE_FILES_SCANNED: 314
+CURRENT_CREDENTIALS_ABSENT_FROM_PUBLISHABLE_FILES
+EXACT_DATABASE_CREDENTIAL_VALIDATION_PASSED
+
+=== gitleaks-validation.txt ===
+=== GIT HISTORY SCAN ===
+[90m11:59AM[0m [32mINF[0m [1mUnknown SCM platform. Use --platform to include links in findings.[0m [36mhost=[0m
+[90m11:59AM[0m [32mINF[0m [1m21 commits scanned.[0m
+[90m11:59AM[0m [32mINF[0m [1mscanned ~2300299 bytes (2.30 MB) in 10.9s[0m
+[90m11:59AM[0m [32mINF[0m [1mno leaks found[0m
+GIT_HISTORY_SECRET_SCAN_PASSED
+
+=== STAGED SOURCE SCAN ===
+[90m11:59AM[0m [32mINF[0m [1mscanned ~777272 bytes (777.27 KB) in 5.75s[0m
+[90m11:59AM[0m [32mINF[0m [1mno leaks found[0m
+STAGED_SOURCE_SECRET_SCAN_PASSED
+
+=== CONTAINER VULNERABILITY FINDINGS ===
+{
+    "Status": "COMPLETE",
+    "PublishedIndexDigest": "sha256:d7a47fab3e9f28c400ed5319dd0336be03b7045d58399ed8aa7ca7cdde229ae8",
+    "ScannedDigest": "sha256:6d8c9bfe2f05ad9cf62d3791e2eb81123c6566924ab9f2ed5332fa6396357a3f",
+    "Findings": {
+        "HIGH": 4,
+        "MEDIUM": 2,
+        "UNDEFINED": 1
+    }
+}
+
+Image security approval requires recorded CVE review.
+Hosted CI approval must be verified against the latest commit.
+
+STOCKHOLM_SECURITY_CONTROL_CHECKS_PASSED

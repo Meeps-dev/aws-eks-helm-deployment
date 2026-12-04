@@ -87,7 +87,8 @@ probes:
     timeoutSeconds: 2
     failureThreshold: 3
 
-terminationGracePeriodSeconds: 45
+terminationGracePeriodSeconds: 90
+preStopDelaySeconds: 40
 gracefulShutdownTimeoutSeconds: 30
 
 rollingUpdate:

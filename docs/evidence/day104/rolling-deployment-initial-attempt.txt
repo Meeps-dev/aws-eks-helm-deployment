@@ -1,0 +1,24 @@
+DAY 104 — INITIAL ROLLING DEPLOYMENT
+
+Recording baseline traffic...
+Starting monitored Helm upgrade...
+FAILED_PROBE: ['2026-12-04T17:43:59.866055+00:00', 'upgrade', 502, 335.72, False, 'HTTPError']
+FAILED_PROBE: ['2026-12-04T17:44:29.705448+00:00', 'upgrade', 502, 343.15, False, 'HTTPError']
+deployment "users-posts-api" successfully rolled out
+Recording post-upgrade traffic...
+
+=== AVAILABILITY MEASUREMENT ===
+TOTAL_REQUESTS: 87
+SUCCESSFUL_REQUESTS: 85
+FAILED_REQUESTS: 2
+BASELINE_SAMPLES: 8 FAILURES: 0
+UPGRADE_SAMPLES: 58 FAILURES: 2
+POST-UPGRADE_SAMPLES: 21 FAILURES: 0
+MEDIAN_LATENCY_MS: 350.34
+P95_LATENCY_MS: 480.72
+MAX_LATENCY_MS: 1358.41
+OBSERVED_SUCCESS_RATE_PERCENT: 97.701
+
+Deployment: PASSED
+Zero-downtime validation: FAILED
+Root cause: Investigation pending
