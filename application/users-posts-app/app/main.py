@@ -11,7 +11,7 @@ logger = logging.getLogger(__name__)
 
 app = FastAPI(
     title="Users and Posts API",
-    version="1.0.1",
+    version="1.0.2",
 )
 
 app.include_router(users.router)
