@@ -20,6 +20,23 @@ identity retired, and the final full Terraform plan reported no changes. See
 - [Current script commands](../scripts/README.md)
 - [Application command wrappers](../application/users-posts-app/scripts/README.md)
 
+## Final project documentation
+
+- [Day 105 failure drills and closure](diary/day105.md)
+- [Day 105 evidence status](evidence/day105/README.md)
+- [Service selector troubleshooting](troubleshooting/service-selector-failure.md)
+- [Ingress health-check troubleshooting](troubleshooting/ingress-health-check-failure.md)
+- [Image pull and Helm rollback troubleshooting](troubleshooting/image-pull-failure.md)
+- [ALB rollout troubleshooting](runbooks/alb-rollout-troubleshooting.md)
+- [Cost observations](cost-security-notes/eks-helm-cost.md)
+- [Security and residual risk](cost-security-notes/eks-helm-security.md)
+- [Teardown runbook](teardown.md)
+
+The 4 December captures establish actual Helm recovery but not a successful
+zero-failure acceptance result across the full upgrade/rollback experiment.
+Local drill evidence, latest secret scans, security acceptance and cleanup
+must be checked before final sign-off. HTTPS remains intentionally deferred.
+
 ## Historical records
 
 [Diary entries](diary/README.md) and [captured evidence](evidence/README.md) describe

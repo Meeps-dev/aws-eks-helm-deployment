@@ -1,0 +1,59 @@
+DAY 105 — CHECKPOINT 2: INGRESS HEALTH-CHECK FAILURE AND RECOVERY
+Status: NOT EXECUTED — PREFLIGHT BLOCKED
+Latest reachability check UTC: 2026-12-06T10:08:04.460211+00:00
+Scope: Existing development workload with synthetic data.
+MEEPS_EKS_AUTO_REFRESH=1
+
+=== AUTHORIZATION AND TEST WINDOW ===
+The operator confirmed current-image security coverage for this restricted
+drill before execution was attempted. The deployed image matched the
+protected Checkpoint 1 digest ending in cc70529.
+The recorded window ended 2026-12-05 at 23:59 UTC
+(2026-12-06 at 00:59 WAT), or upon lab completion, whichever came first.
+That window has expired. No extension was granted or applied.
+The historical final per-CVE acceptance record remains PENDING; the operator
+confirmation was not an independent security assessment.
+
+=== ATTEMPT HISTORY ===
+Attempt 1 started UTC: 2026-12-05T20:22:47.123005+00:00
+Stopped during preflight on a Kubernetes API context-deadline error.
+The Ingress health-check annotation was not patched.
+
+The Kubernetes API request timeout was increased from 15 to 60 seconds
+after separate 30-second access checks succeeded. All 39 offline tests
+across the two drill helpers passed after this adjustment.
+
+Attempt 2 started UTC: 2026-12-05T20:26:41.974474+00:00
+The general healthy baseline passed. Its saved snapshot recorded /ready
+on the Ingress and two healthy ALB targets.
+The subsequent Ingress-specific preflight stopped while obtaining AWS
+credentials because the regional sign-in endpoint could not be reached.
+The last attempt output was recorded at 2026-12-06T03:20:38.599729+00:00.
+The Ingress health-check annotation was not patched.
+
+Neither attempt reached the intentional-failure patch step. The invalid
+endpoint response, unhealthy response-code mismatch, external fail-open
+behavior and recovery experiment remain unverified.
+
+=== FRESH FOLLOW-UP CHECKS ===
+AWS caller-identity verification failed with an expired-session error
+requiring reauthentication using aws login. The subsequent Ingress and
+target-group queries therefore did not run.
+
+External /ready check UTC: 2026-12-06T10:08:04.460211+00:00
+HTTP: 000
+CURL_EXIT: 28
+The connection timed out before an HTTP response was received.
+Current live Ingress configuration, target health and application
+reachability could not be verified.
+
+=== EVIDENCE AND REMAINING WORK ===
+Both attempt logs and their available diagnostic captures are preserved
+privately under .git/day105/ingress-healthcheck/.
+Checkpoint 1 evidence and its original selector baseline remain preserved.
+No live health-check failure or recovery success markers were emitted.
+Reauthentication is required for further AWS/EKS verification.
+Any new intentional failure requires a valid security assessment and
+approved testing window before execution.
+
+INGRESS_HEALTHCHECK_FAILURE_DRILL_NOT_EXECUTED

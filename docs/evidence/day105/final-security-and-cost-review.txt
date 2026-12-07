@@ -1,0 +1,160 @@
+DAY 105 CHECKPOINT 5 — PRE-TEARDOWN SECURITY AND COST REVIEW
+Review date: 6 December 2026, Africa/Lagos (WAT, UTC+1).
+Repository scan follow-up: 7 December 2026.
+REVIEW_STATUS: RECORDED_WITH_OPEN_ITEMS
+TEARDOWN_STATUS: NOT_STARTED
+
+=== REPOSITORY SECURITY ===
+Successful scan: 2026-12-07 01:00:35–01:01:01 UTC / 02:00:35–02:01:01 WAT.
+HEAD: babe20e5f8dc86b5c23c3b39c1f3da351eee6f45
+Staged tree: efb2a2156aa9a2a835c952e4c58beb15189f667a
+Index SHA256 before/after: fa73877f0704ae19fdd93416692478e463f0fd29af40dc78204541f0b75da72e
+Staged files: 354. Nonignored untracked files: 7 (6 scripts/tests and this report).
+Unstaged tracked documents: 2 (Day 105 evidence index and teardown runbook).
+Tracked files matching ignore rules: 0. .migration/ ignored: yes.
+Staged whitespace check: passed. Index bytes unchanged: yes.
+
+Workflow-pinned scanner:
+ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+GIT_HISTORY_SECRET_SCAN_PASSED
+STAGED_SOURCE_SECRET_SCAN_PASSED
+UNTRACKED_SOURCE_SECRET_SCAN_PASSED
+UNSTAGED_SOURCE_SECRET_SCAN_PASSED
+FINAL_REPOSITORY_SECURITY_SCAN_PASSED
+All four redacted reports contain zero findings; scanner exit codes are 0.
+The pulled image RepoDigests matched the workflow pin. Source snapshots were
+stable and the actual index bytes remained unchanged during the scan.
+Only isolated snapshots were mounted read-only, with scanner networking disabled.
+Ignored private captures and .migration/ were not mounted in a scanner.
+Successful capture: .git/day105/final-review/scan.txww3dpw/.
+The December 6 blocked preflight remains preserved separately under
+.git/day105/final-review/scan-preflight.20261206T205134Z/.
+
+Prepared terminal runner: /tmp/day105-final-secret-scan.sh
+Runner SHA256: b6735e45a609b4ad4836af7628053b07530584df9a209b43080d2aceece41932
+Shell and embedded Python syntax checks passed. To repeat with Docker running:
+  export MEEPS_EKS_AUTO_REFRESH=1
+  bash /tmp/day105-final-secret-scan.sh
+The runner scans isolated Git history, the actual index, nonignored untracked
+files and unstaged tracked changes with the pinned image. It writes redacted
+private results and verifies that the source/index did not change during capture.
+The successful capture included this report and the teardown retention edit.
+This follow-up updates the report after that capture; use the latest private
+capture's source manifests for the exact final file hashes and validation result.
+Latest result pointer: .git/day105/final-review/latest-security-scan.txt.
+Scan results are scoped to the captured content and scanner rules, and do not
+independently prove that every current credential is absent.
+
+Latest verified hosted CI: Platform Validation run 47423231797, completed/success
+for the HEAD above. It does not cover the current staged or untracked changes.
+https://github.com/Meeps-dev/aws-eks-helm-deployment/actions/runs/47423231797
+The Day 103 exact-credential comparison is historical and was not repeated here.
+
+=== RESIDUAL IMAGE SECURITY ===
+The recorded December 4 ECR scans report 4 HIGH and 2 MEDIUM findings for both
+the protected v1.0.1 image and v1.0.2 candidate. No new image scan was started.
+HIGH: CVE-2026-78409, CVE-2026-78408, CVE-2026-76642, CVE-2026-78410
+      util-linux 2.41.5-0+deb13u1
+MEDIUM: CVE-2026-3184 (util-linux), CVE-2026-91094 (dpkg 1.22.22)
+Runtime restrictions reduce exposure; they do not patch these packages.
+The Day 104 report's incomplete per-CVE approval entry remains a historical
+limitation. Later drill approvals were scoped and time-limited; the latest
+limited verification approval expired December 6 at 18:00 UTC / 19:00 WAT.
+ALL_RECORDED_EXCEPTIONS: EXPIRED
+No approval was extended, no image deployed and no new fault introduced.
+HTTP client transport, absent application authentication and disabled development
+NetworkPolicy remain recorded production-readiness limitations.
+
+=== CURRENT COST REVIEW ===
+Observed: 2026-12-06 20:52:04 UTC / 21:52:04 WAT.
+Cost Explorer scope: account-wide, all regions; UnblendedCost, daily.
+Baseline period: December 1 inclusive to December 6 exclusive (December 1–5).
+Usage before credits USD: 22.1212590795
+Applied credits USD: -22.1212590877
+Tax, refunds and fees returned USD: 0
+Net USD, rounded to cents: 0.00
+
+December 6 current-day partial estimate, kept separate:
+Usage before credits USD: 0.6513666895
+Applied credits USD: -0.6513666907
+Net USD, rounded to cents: 0.00
+Month-to-date usage including this partial day USD: 22.7726257690
+Stockholm regional usage within that total USD: 22.7626257690
+Other-region usage returned: USD 0.01 for Cost Explorer.
+These regional figures are usage charges, not an allocation of credits to the lab.
+
+Largest Stockholm usage categories, including partial December 6:
+EKS: USD 9.69; EC2 Other: USD 5.21; EC2 Compute: USD 4.10;
+RDS: USD 1.85; ALB: USD 0.93; VPC: USD 0.87.
+
+Plan: FREE / ACTIVE.
+Remaining account-plan credits USD: 95.166051 (rounded: 95.17).
+Account-plan expiry: June 1, 2027, 22:55:12 UTC / 23:55:12 WAT.
+Individual promotional-credit expiry: UNVERIFIED.
+No budgets or continuation token were returned by the explicit budget query;
+normalized budget count: 0. No notifications/subscribers were returned.
+BUDGET_ALERT_CONFIGURATION: OUTSTANDING
+
+All Cost Explorer daily rows are estimated. Current-day data is incomplete and
+billing updates can lag. The plan balance and Cost Explorer can reflect different
+update times. Net zero after credits does not mean resources stopped consuming
+usage and is not a spending cap. Console-only credit details were not verified.
+Private raw responses, request metadata and Decimal totals:
+.git/day105/final-review/cost.12z6aazm/
+
+=== LIVE STOCKHOLM INVENTORY ===
+Capture window: 2026-12-06 20:52:54–20:54:54 UTC / 21:52:54–21:54:54 WAT.
+The active private destination Terraform root and destination identity were
+verified. Raw identifiers and detailed metadata remain private.
+EKS: 1 ACTIVE Kubernetes 1.36 cluster, 1 managed nodegroup, 5 add-ons.
+Compute: 2 running private workers, IMDSv2 required; 2 encrypted gp3 volumes,
+         60 GiB total.
+Networking: 1 NAT, 1 Terraform-owned NAT EIP, 1 ALB, 1 listener, 1 target group,
+            12 ENIs, 5 security groups, 6 subnets, 4 route tables, 1 internet gateway.
+Two additional ALB service-managed public IPv4 addresses were observed; these
+are not manually releasable NAT EIPs.
+RDS: 1 private encrypted PostgreSQL 15.20 db.t4g.micro; protection disabled,
+     backup/PITR retention 1 day; 2 available encrypted automated snapshots,
+     0 manual snapshots.
+Identity: 6 Terraform-owned IAM roles, 1 Pod Identity association.
+CloudWatch: 1 project log group, 3-day retention.
+ECR: 15 records (5 tagged, 10 untagged), immutable tags, scan-on-push, AES256;
+     lifecycle expires untagged images after 7 days.
+State bucket: expected ownership verified; versioning, AES256 encryption,
+              all public-access blocks and BucketOwnerEnforced enabled.
+Private inventory: .git/day105/final-review/inventory.4ogeel6f/
+Unscoped regional metadata in the private capture is not a deletion list.
+
+=== RETENTION DECISION AND LATER TEARDOWN ===
+USER_DECISION: REQUIRE_A_VERIFIED_BACKUP_BEFORE_RDS_DELETION
+VERIFIED_INDEPENDENT_BACKUP_OR_RESTORE: NOT_ESTABLISHED
+Automated snapshot availability alone does not establish verified recovery.
+Current Terraform defaults are skip_final_snapshot=true,
+delete_automated_backups=true and deletion_protection=false. A later teardown
+plan must preserve and verify recovery before RDS deletion, with retained backup
+encryption dependencies, retention and cost recorded. No backup was created here.
+
+After preservation and a reviewed, authorized teardown plan:
+- Remove application resources while the load-balancer controller is available,
+  then verify ALB, target group and controller-owned network cleanup.
+- Remove EKS, workers/owned volumes, NAT/owned EIP, project networking,
+  application IAM roles and Pod Identity associations through their owners.
+- Preserve required log evidence before removing project log groups.
+- Schedule application secret deletion with its configured 7-day recovery window.
+- Preserve required image/tag/digest/scan/build evidence; remove ECR contents only
+  after the workload has stopped. force_delete=false requires an empty repository
+  for normal deletion. Do not toggle create_ecr_repository as a retention shortcut.
+- Retain the separately managed Terraform state bucket securely and retain the
+  verified database backup for its recorded retention period. Storage can cost money.
+
+No Terraform plan/apply/destroy, application uninstall, image deletion, secret
+retrieval, budget creation or infrastructure changes were performed in this review.
+No files were staged, committed or pushed. No claim of completed teardown or a
+final settled bill is made. Source-account London cleanup remains unverified.
+
+=== REFERENCES ===
+Cost Explorer timing: https://docs.aws.amazon.com/cost-management/latest/userguide/ce-what-is.html
+Plan-state fields: https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_freetier_GetAccountPlanState.html
+Individual credit details: https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/useconsolidatedbilling-credits.html
+RDS deletion/backup behavior: https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_DeleteInstance.html
+ECR empty-repository requirement: https://docs.aws.amazon.com/AmazonECR/latest/APIReference/API_DeleteRepository.html

@@ -1,0 +1,178 @@
+DAY 105 — DIGEST-SPECIFIC HELM IMAGE SECURITY REVIEW
+ECR API read UTC: 2026-12-06T10:58:52.485491Z
+Primary-source status checked: 2026-12-06 UTC
+
+=== IMAGE AND SCAN EVIDENCE ===
+Protected OCI index: sha256:8d9da86358a701b26efaacd2394e8b351001cc97cdcc2bc84cdcba78acc70529
+Linux AMD64 child: sha256:7bb1606324cfb682392f97875b1996bbcb097ea7ddfa137474060f26eea6f718
+Index byte hash and child mapping were verified by the parent task's ECR read.
+Latest existing scan status: COMPLETE
+Existing scan completed: 2026-12-04T17:37:16Z (reported as 2026-12-04T18:37:16+01:00)
+Existing findings: 4 HIGH, 2 MEDIUM; six CVEs listed below.
+This is a fresh read of the existing December 4 scan, not a fresh scan.
+No new scan was started. No rebuilt or remediated image is asserted.
+
+=== PER-CVE ASSESSMENT ===
+Severity below is ECR's recorded severity. Package association does not by itself
+establish that the vulnerable subtool, configuration and execution path exist.
+
+CVE              | ECR    | Package / installed version
+CVE-2026-78409   | HIGH   | util-linux / 2.41.5-0+deb13u1
+  Local user, an authorized X-mount.subdir fstab entry, privileged mount path
+  and Linux >=6.15 are relevant prerequisites. Intermediate symlink resolution
+  can attach a host path at the authorized mountpoint. Debian marks this trixie
+  version vulnerable; its unstable fix reference is 2.42.3-1 [D1]. Applicability
+  is disputed: upstream lists affected versions >=2.42, while Debian marks
+  2.41.5 vulnerable and also notes introduction in v2.42 [U1]. Do not infer a
+  false positive or confirmed exploitability from that inconsistent metadata.
+
+CVE-2026-78408   | HIGH   | util-linux / 2.41.5-0+deb13u1
+  A root/CAP_SYS_ADMIN operator must run nsenter --join-cgroup against an
+  attacker-controlled target. A leaked root-opened cgroup descriptor retains
+  migration authority after credential changes; unrelated root processes can
+  be moved and terminated. Debian marks this version vulnerable and records
+  2.42.4-1 as the unstable fix [D2]. The upstream advisory header instead lists
+  2.41.6 / 2.42.3 as patched [U2]; the fix-version discrepancy is unresolved.
+
+CVE-2026-76642   | HIGH   | util-linux / 2.41.5-0+deb13u1
+  A SUID-root mount, usable fstab entry and failing external helper can leave
+  privileged post-hooks running. The demonstrated idmap escalation also needs
+  a suitable target filesystem and underlying suid/exec mount; the separate
+  owner/mode path can alter an underlying inode. Debian marks this version
+  vulnerable, with unstable fix 2.42.3-1 [D3]. Upstream identifies patched
+  versions 2.41.6 / 2.42.3 [U3].
+
+CVE-2026-78410   | HIGH   | util-linux / 2.41.5-0+deb13u1
+  A local user must control replacement of an authorized bind source or an
+  ancestor. SUID mount can follow the changed source; X-mount.owner/group/mode
+  can apply root-privileged metadata changes to the redirected inode. Debian
+  marks this version vulnerable; unstable fix reference is 2.42.3-1 [D4, U4].
+
+CVE-2026-3184    | MEDIUM | util-linux / 2.41.5-0+deb13u1
+  login -h plus host-based PAM rules relying on an original FQDN are relevant.
+  Hostname shortening can bypass those rules. Debian marks this version
+  vulnerable; unstable fix reference is 2.42-1 [D5]. The Red Hat CNA rates this
+  LOW / CVSS 3.1 3.7 [C5]; ECR's MEDIUM is retained here. This finding concerns
+  system login/PAM, separately from the API's absent application authentication.
+
+CVE-2026-91094   | MEDIUM | dpkg / 1.22.22
+  Unpacking a crafted 3.0 quilt source package with attacker-controlled .pc
+  symlinks and failing patches can alter/remove files during backup restoration.
+  Debian marks this version vulnerable; fix reference is 1.23.12 [D6, C6].
+  Debian ships dpkg-source in dpkg-dev, not the dpkg binary package [P1, P2].
+  Fresh current-pod metadata found dpkg-source absent and dpkg-dev not installed
+  in both Pods. That limits the documented source-extraction path; it does not
+  patch dpkg or remove the source-package finding from ECR.
+
+All six remain unresolved findings for this digest. Debian currently records
+trixie as vulnerable and no-DSA/minor for each [D1-D6]. No fixed trixie package
+version was listed in the sources checked. Unstable/upstream fix references
+are not a verified drop-in upgrade for this image. Remediation requires a
+supported rebuilt runtime or verified backport/removal, then reassessment of
+the resulting digest; package-version references alone do not clear this one.
+
+=== RUNTIME CONTROLS AND LIMITATIONS ===
+The parent task freshly captured metadata from both current API Pods on
+December 6. Both run with UID/GID 10001; runAsNonRoot=true; all inheritable,
+permitted, effective, bounding and ambient capability masks zero; NoNewPrivs=1;
+Seccomp=2; allowPrivilegeEscalation=false; readOnlyRootFilesystem=true; and
+RuntimeDefault seccomp. Host PID/IPC/network flags are false, with no hostPath
+volumes. These are observed current-pod properties, not a new risk acceptance.
+
+Both Pods have a root-owned SUID mount binary. Their observed fstab has zero
+noncomment entries, zero user-authorized mount entries and zero bind/X-mount
+entries, so the documented fstab prerequisites were absent in this snapshot.
+The shared worker kernel is 6.18.62: the >=6.15 kernel prerequisite of
+CVE-2026-78409 is satisfied and must not be counted as a mitigation. nsenter
+and login are present without SUID. Cgroups are v2; the observed application
+process has zero writable cgroup.procs descriptors. This does not exclude a
+future privileged operator introducing the nsenter authority leak. No login
+service/PAM execution path was established by these metadata checks.
+
+Kubernetes maps allowPrivilegeEscalation=false to no_new_privs [K1], preventing
+privilege gain via setuid execution. It does not revoke already privileged
+descriptors [L1], relevant to the nsenter flaw. These controls and absent
+prerequisites constrain the documented paths at observation time; they do not
+patch packages, remove ECR findings or establish universal non-exploitability.
+
+Private workers/RDS, HTTP application transport, absent application
+authentication and disabled NetworkPolicy were recorded in December 4 evidence;
+this metadata capture did not reverify those infrastructure/application facts.
+The initial capture observed an operator-egress mismatch with the configured
+ALB restriction. Later limited approval, access repair and successful current
+operator access verification are recorded below. Scope remains the existing
+development lab with synthetic data, not production readiness.
+
+=== APPROVAL GATE ===
+SECURITY_ACCEPTANCE: OPERATOR_SUPPLIED_RESTRICTED_LAB_ACCEPTANCE
+ACCEPTED_CVES: CVE-2026-78409, CVE-2026-78408, CVE-2026-76642,
+  CVE-2026-78410, CVE-2026-3184, CVE-2026-91094
+NEW_UTC_EXPIRY: 2026-12-06T14:00:00Z (15:00 WAT)
+APPROVAL_SOURCE: Explicit operator decision in the current task on December 6,
+  accepting all six CVEs against this current digest-specific review.
+APPROVED_OCI_INDEX: sha256:8d9da86358a701b26efaacd2394e8b351001cc97cdcc2bc84cdcba78acc70529
+ASSESSED_LINUX_AMD64_CHILD: sha256:7bb1606324cfb682392f97875b1996bbcb097ea7ddfa137474060f26eea6f718
+APPROVED_SCOPE: Existing restricted development lab with synthetic data;
+  current operator IPv4 /32-only access repair; protected healthy Helm baseline
+  alignment; intentional invalid-image fault; bounded inspection pause; and
+  explicit rollback to the protected baseline.
+
+This is a new scoped user decision referencing this review, not an extension
+of the old review or an independent risk acceptance by the reviewing agents.
+The six findings remain unremediated. This decision supplies no production
+approval and does not clear the separate transport/authentication limitations.
+Previous recorded exception expired: 2026-12-05T23:59:00Z.
+Historical Day 104 pending-approval evidence remains unchanged. The new
+authorization above applies only to its stated digest, scope and expiry.
+The initial approval and expiry above are preserved as the historical decision
+for the original fault drill. A later, separate limited decision follows.
+
+=== LATER LIMITED APPROVAL AND VERIFIED OUTCOME ===
+LIMITED_SECURITY_ACCEPTANCE: OPERATOR_SUPPLIED_RESTRICTED_LAB_ACCEPTANCE
+LIMITED_ACCEPTED_CVES: CVE-2026-78409, CVE-2026-78408, CVE-2026-76642,
+  CVE-2026-78410, CVE-2026-3184, CVE-2026-91094
+LIMITED_UTC_EXPIRY: 2026-12-06T18:00:00Z (19:00 WAT)
+LIMITED_APPROVAL_SOURCE: A second explicit operator decision in the current
+  task, accepting the same six CVEs for the exact OCI index and assessed AMD64
+  child identified above.
+LIMITED_APPROVED_SCOPE: Repair current operator IPv4 /32-only access on the
+  recovered healthy release and verify recovery, availability and persistence.
+  No new intentional fault was authorized under this later decision.
+
+This separate limited approval does not retroactively extend the original
+fault-drill scope or turn the driver's failed execution into a successful run.
+All six CVEs remain unremediated; no production approval or independent agent
+risk acceptance is asserted.
+
+DRILL_RESULT: ORIGINAL_DRIVER_EXIT_1; AUTOMATIC_RECOVERY_FAILED_DUE_TO_NETWORK
+EMERGENCY_RECOVERY: PASS; explicit rollback of owned revision 8 produced healthy
+  revision 10, with protected configuration and internal runtime verified.
+LIMITED_ACCESS_REPAIR_AND_EXTERNAL_VERIFICATION: PASS
+Verification completed UTC: 2026-12-06T16:36:00.932746Z; verification process exit 0.
+Final Helm revision: 11, healthy; the post-recovery change was limited to the
+  current operator CIDR access configuration.
+Final observations: 3/3 public HTTP 200 readiness probes; two healthy target
+  group targets; the same two original Pod UIDs with zero restarts; external
+  and per-Pod application version 1.0.1 and exact saved user 4 / post 3 verified.
+These are verified recovery outcomes, not a claim that the original driver
+passed or that uninterrupted availability was established.
+Detailed drill evidence: docs/evidence/day105/image-pull-failure.txt.
+No AWS/Kubernetes operation was performed by this review update.
+
+=== PRIMARY SOURCES ===
+[D1] https://security-tracker.debian.org/tracker/CVE-2026-78409
+[D2] https://security-tracker.debian.org/tracker/CVE-2026-78408
+[D3] https://security-tracker.debian.org/tracker/CVE-2026-76642
+[D4] https://security-tracker.debian.org/tracker/CVE-2026-78410
+[D5] https://security-tracker.debian.org/tracker/CVE-2026-3184
+[D6] https://security-tracker.debian.org/tracker/CVE-2026-91094
+[U1] https://github.com/util-linux/util-linux/security/advisories/GHSA-8f2p-47x3-43mv
+[U2] https://github.com/util-linux/util-linux/security/advisories/GHSA-55fx-f4gg-cfhj
+[U3] https://github.com/util-linux/util-linux/security/advisories/GHSA-m25x-3hj9-m26f
+[U4] https://github.com/util-linux/util-linux/security/advisories/GHSA-rh77-686x-2f2m
+[C5] https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2026/3xxx/CVE-2026-3184.json
+[C6] https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2026/91xxx/CVE-2026-91094.json
+[P1] https://packages.debian.org/trixie/all/dpkg-dev/filelist
+[P2] https://packages.debian.org/trixie/amd64/dpkg/filelist
+[K1] https://kubernetes.io/docs/tasks/configure-pod-container/security-context/
+[L1] https://docs.kernel.org/userspace-api/no_new_privs.html
