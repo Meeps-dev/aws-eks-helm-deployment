@@ -26,6 +26,13 @@
 
 - Terraform provisions the AWS resources. Helm manages the live API release and its separate database migration release. Kustomize provides alternative environment manifests for validation, not a second owner of the running application. GitHub Actions validates changes; image publication and live deployment use guarded local commands.
 
+## Architecture
+
+![AWS EKS, Helm and Kustomize architecture diagram](docs/architecture/AWS%20EKS%20Helm%20and%20Kustomize%20Architecture.png)
+
+- [Architecture and engineering flows](docs/architecture/eks-helm-architecture.md) covers network design, application delivery, failure recovery and teardown.
+- [Ownership boundaries](docs/architecture/ownership-boundaries.md) explains which resources Terraform, Helm, Kustomize and the AWS Load Balancer Controller manage.
+
 ## Implementation summary
 
 | Stage | Work delivered or investigated |
