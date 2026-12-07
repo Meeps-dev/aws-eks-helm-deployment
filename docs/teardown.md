@@ -1,6 +1,8 @@
 # Destination teardown runbook
 
-**Status:** planned; no destroy operation or current deletion evidence is asserted. The temporary external-lab exception has expired. Prioritize cleanup and do not perform more live failure drills merely to complete a checklist. This runbook targets only the Stockholm rebuild, not the inaccessible London account.
+**Status:** Stockholm teardown completed and independently verified on 7 December 2026. The reviewed saved plan removed 57 Terraform resources with zero additions or changes; the application state is empty. See the [teardown report](evidence/day105/terraform-teardown.txt) and [final AWS verification](evidence/day105/final-aws-verification.txt).
+
+The encrypted private manual database snapshot and secured, versioned S3 state backend are retained. Actual restored-database TLS, required schema objects, saved records and full `users`/`posts` table hashes were verified before source RDS deletion. Temporary verification resources were removed. Retained storage can continue to incur charges; settled billing remains pending refresh. The sequence below records the Stockholm procedure. London source-account cleanup remains unverified.
 
 ## 1. Preserve and identify
 

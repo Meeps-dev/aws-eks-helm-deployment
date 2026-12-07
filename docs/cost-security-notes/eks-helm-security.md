@@ -40,7 +40,9 @@ The 4 December recorded scans both returned 4 HIGH and 2 MEDIUM findings (no CRI
 
 These identifiers, versions and severities are the recorded ECR findings, not independently updated advisory research. Runtime hardening reduces exposure but does not remediate the affected packages.
 
-**Approval status:** the recorded rollback approval contains an unfilled CVE placeholder; the final review explicitly left security acceptance pending. The earlier restricted-lab exception expired on 5 December 2026 at 23:59 UTC (6 December 00:59 WAT), or at lab completion if earlier. Do not carry it over to another digest or automatically renew it. A fresh Day 105 approval was not available for inspection. Avoid further live testing until an authorized assessment exists; prioritize teardown.
+**Approval history:** the Day 104 rollback record contains an unfilled CVE placeholder and left security acceptance pending. Later scoped Day 105 drill and limited-verification approvals are recorded in the [image-security review](../evidence/day105/helm-image-security-review.txt); all recorded exceptions have expired. No exception was automatically renewed or transferred to another digest.
+
+**Closeout:** Stockholm workloads and infrastructure were removed on 7 December, with independent [final AWS verification](../evidence/day105/final-aws-verification.txt). The retained snapshot is encrypted/private with its key enabled; the state backend is encrypted, versioned and private. The recorded image findings and deferred production controls remain part of the project evidence. No production security approval is asserted.
 
 ## Repository and evidence safeguards
 

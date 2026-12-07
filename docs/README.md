@@ -34,8 +34,11 @@ identity retired, and the final full Terraform plan reported no changes. See
 
 The 4 December captures establish actual Helm recovery but not a successful
 zero-failure acceptance result across the full upgrade/rollback experiment.
-Local drill evidence, latest secret scans, security acceptance and cleanup
-must be checked before final sign-off. HTTPS remains intentionally deferred.
+The [final AWS verification](evidence/day105/final-aws-verification.txt) and
+[Terraform teardown report](evidence/day105/terraform-teardown.txt) record verified
+Stockholm cleanup, backup/state retention and the estimated billing observation.
+HTTPS remains deferred, the ingress health-check drill was not executed,
+production security approval is not established and settled billing remains pending.
 
 ## Historical records
 

@@ -2,7 +2,7 @@
 
 - A standalone technical explanation of the Users and Posts API platform. All diagrams use plain text and can be read directly in GitHub, a terminal or a Markdown editor without a diagram renderer.
 
-- The diagrams describe the Stockholm environment recorded during deployment and release testing in December 2026. They do not establish that the resources are still running or that teardown has been completed. The platform is a restricted development lab, not a production-approved service.
+- The diagrams describe the historical Stockholm development lab used during deployment and release testing in December 2026. Its [teardown and final AWS checks](../evidence/day105/final-aws-verification.txt) completed on 7 December; the verified encrypted snapshot and secured state backend remain retained. Production security approval is not established.
 
 ## 1. High-level platform architecture
 

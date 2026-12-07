@@ -1,10 +1,10 @@
 # AWS EKS, Helm and Kustomize — Users and Posts API
 
-A hands-on cloud and platform engineering project that deploys a containerized FastAPI application on Amazon EKS, backed by private PostgreSQL on Amazon RDS. The project covers infrastructure as code, workload identity, immutable container delivery, Kubernetes packaging, application ingress, rolling deployments, failure recovery and cost-aware teardown.
+- A hands-on cloud and platform engineering project that deploys a containerized FastAPI application on Amazon EKS, backed by private PostgreSQL on Amazon RDS. The project covers infrastructure as code, workload identity, immutable container delivery, Kubernetes packaging, application ingress, rolling deployments, failure recovery and cost-aware teardown.
 
-**Project goal:** build and operate a secure, repeatable Kubernetes application platform, then prove its behaviour through actual deployment and recovery tests.
+- **Project goal:** build and operate a secure, repeatable Kubernetes application platform, then prove its behaviour through actual deployment and recovery tests.
 
-**Environment:** AWS Stockholm (`eu-north-1`), Kubernetes 1.36, two Availability Zones. This is a restricted development lab, not a production-approved service.
+- **Environment:** AWS Stockholm (`eu-north-1`), Kubernetes 1.36, two Availability Zones. This is a restricted development lab, not a production-approved service.
 
 ## Technology stack
 
@@ -22,9 +22,9 @@ A hands-on cloud and platform engineering project that deploys a containerized F
 
 ## What the platform does
 
-An operator on an approved public IPv4 address accesses the API through an internet-facing ALB. The load balancer forwards HTTP directly to two FastAPI Pod IPs in private EKS subnets. A ClusterIP Service selects the Pods; its EndpointSlices provide backend discovery for the controller. Both replicas access the same isolated, encrypted RDS database using certificate-verified PostgreSQL TLS.
+- An operator on an approved public IPv4 address accesses the API through an internet-facing ALB. The load balancer forwards HTTP directly to two FastAPI Pod IPs in private EKS subnets. A ClusterIP Service selects the Pods; its EndpointSlices provide backend discovery for the controller. Both replicas access the same isolated, encrypted RDS database using certificate-verified PostgreSQL TLS.
 
-Terraform provisions the AWS resources. Helm manages the live API release and its separate database migration release. Kustomize provides alternative environment manifests for validation, not a second owner of the running application. GitHub Actions validates changes; image publication and live deployment use guarded local commands.
+- Terraform provisions the AWS resources. Helm manages the live API release and its separate database migration release. Kustomize provides alternative environment manifests for validation, not a second owner of the running application. GitHub Actions validates changes; image publication and live deployment use guarded local commands.
 
 ## Implementation summary
 
@@ -36,9 +36,9 @@ Terraform provisions the AWS resources. Helm manages the live API release and it
 | Day 102 | Immutable AMD64 ECR images, Helm charts, Kustomize overlays and validation-only CI |
 | Day 103 | Private RDS, separate database credentials, TLS, migrations and API deployment |
 | Day 104 | Restricted ingress, ALB IP targets, graceful rolling replacement and Helm recovery |
-| Day 105 | Service selector, health-check and image-pull failure exercises; documentation and cleanup preparation |
+| Day 105 | Service-selector recovery, image-pull manual recovery, deferred health-check drill, verified backup and Stockholm teardown |
 
-Day 105 drill results and infrastructure deletion require their own verified evidence. They are not marked passed merely because the procedures have been prepared.
+The [Day 105 evidence](docs/evidence/day105/README.md) records the actual drill outcomes and verified Stockholm deletion. The ingress health-check fault was not executed.
 
 ## Key engineering results
 
@@ -49,13 +49,13 @@ Day 105 drill results and infrastructure deletion require their own verified evi
 | Controlled upgrade and rollback, all phases | 317 / 319 | 99.373% |
 | Rollback and post-rollback phases | 187 / 187 | 100% |
 
-The first image upgrade completed but produced two HTTP 502 responses. CloudWatch recorded two ALB-generated 502s and two target connection errors. The leading diagnosis was asynchronous deregistration of terminating Pod IPs.
+- The first image upgrade completed but produced two HTTP 502 responses. CloudWatch recorded two ALB-generated 502s and two target connection errors. The leading diagnosis was asynchronous deregistration of terminating Pod IPs.
 
-The remediation combined ALB readiness gates with a 40-second preStop delay, a 30-second Uvicorn graceful shutdown timeout and a 90-second Pod termination grace period. The protected rolling restart recorded zero failed requests across 116 samples.
+- The remediation combined ALB readiness gates with a 40-second preStop delay, a 30-second Uvicorn graceful shutdown timeout and a 90-second Pod termination grace period. The protected rolling restart recorded zero failed requests across 116 samples.
 
-The later controlled release exercise deployed v1.0.2 in Helm revision 6 and restored the protected v1.0.1 revision 5 as new revision 7. Both client timeouts occurred before rollback; the actual rollback and recovery phases had no failed probes. The full experiment did not pass its stricter zero-failure criterion. Database records were preserved, and the restored release had two healthy ALB targets.
+- The later controlled release exercise deployed v1.0.2 in Helm revision 6 and restored the protected v1.0.1 revision 5 as new revision 7. Both client timeouts occurred before rollback; the actual rollback and recovery phases had no failed probes. The full experiment did not pass its stricter zero-failure criterion. Database records were preserved, and the restored release had two healthy ALB targets.
 
-These are measured lab outcomes, not an availability SLA or proof of uninterrupted operation under every workload.
+- These are measured lab outcomes, not an availability SLA or proof of uninterrupted operation under every workload.
 
 ## Repository structure
 
@@ -130,15 +130,29 @@ The 4 December cost review recorded estimated usage of $12.60, offset by credits
 
 ## Project status and reproducibility
 
-The original London account became inaccessible. Stockholm was an independent rebuild with a fresh database and separate Terraform state, not a migration of old-account resources or data.
+- The original London account became inaccessible. Stockholm was an independent rebuild with a fresh database and separate Terraform state, not a migration of old-account resources or data.
 
-The last recorded live verification showed Helm revision 7 running v1.0.1 with image digest `sha256:8d9da86358a701b26efaacd2394e8b351001cc97cdcc2bc84cdcba78acc70529`. At the 6 December repository review, the tracked application source still declared v1.0.2, the chart appVersion was 1.0.0 and the tracked Helm/Kustomize defaults referenced an older digest. Private overrides matched the restored live release. Reconciliation remains an explicit outstanding decision, not an automatic redeployment.
+- The final recorded Day 105 recovery reached Helm revision 11 running v1.0.1 with image digest `sha256:8d9da86358a701b26efaacd2394e8b351001cc97cdcc2bc84cdcba78acc70529`. The tracked application source declared v1.0.2, chart appVersion was 1.0.0 and tracked Helm/Kustomize defaults referenced an older digest; private overrides matched the recovered release. Future reproduction requires reviewed source/chart/digest alignment and a fresh image-security assessment. The recorded Stockholm environment has now been removed.
 
-The latest inspected hosted CI run (47423231797, commit `babe20e5f8dc86b5c23c3b39c1f3da351eee6f45`) passed. It does not cover this subsequent documentation revision. Historical credential comparison and repository secret scans passed; final staged-source and history scanning must be repeated before publishing the final changes.
+- The latest independently verified hosted [Platform Validation run 47727441785](https://github.com/Meeps-dev/aws-eks-helm-deployment/actions/runs/47727441785) passed for commit `da6795e3c8261a7a42c35c7a7c1e9378887968e1`. Final closeout files are local and require their own subsequent commit/CI coverage. Private secret-scan metadata records the exact HEAD, index and working files checked before publication.
 
-Preserve required data and evidence before removing Kubernetes-created AWS resources. Keep the load balancer controller running until application ALBs, listeners, target groups and support resources are deleted. Review the destination-only Terraform destroy plan and independently verify residual resources and billing. RDS development settings skip the final snapshot, so destruction must never be treated as a backup procedure.
+- Preserve required data and evidence before removing Kubernetes-created AWS resources. Keep the load balancer controller running until application ALBs, listeners, target groups and support resources are deleted. Review the destination-only Terraform destroy plan and independently verify residual resources and billing. RDS development settings skip the final snapshot, so destruction must never be treated as a backup procedure.
 
-**Completion status:** application deployment, protected restart and release restoration were demonstrated. Final failure-drill evidence, current security acceptance, source/runtime consistency, teardown and billing closure require verification. No completed teardown is claimed.
+- **Completion status:** Stockholm teardown is verified: the approved plan destroyed 57 resources, application state is empty and independent AWS compute/network/IAM checks passed. The encrypted private database snapshot and secured versioned state backend are retained. See [final AWS verification](docs/evidence/day105/final-aws-verification.txt). Application HTTPS remains deferred, the ingress health-check drill was not executed, production security approval is not established, London cleanup is unverified and settled final billing awaits refresh.
+
+## Final Engineering Outcome
+
+- Implemented and validated an AWS EKS application delivery environment using Terraform, Helm, Kustomize, Amazon ECR, AWS Load Balancer Controller, EKS Pod Identity, Secrets Manager and private RDS PostgreSQL.
+
+- The project demonstrated immutable container delivery, secure workload identity, database persistence, external ALB routing, controlled Helm release recovery and graceful Pod termination.
+
+- An initial rolling deployment produced two HTTP 502 errors across 87 requests. Investigation identified a likely load-balancer target deregistration race. Introducing ALB readiness gates, a 40-second PreStop delay and a 90-second termination grace period resulted in a protected rolling replacement with 116 successful requests and zero observed failures.
+
+- The Service selector and image-pull failure drills demonstrated diagnosis and recovery. The intentional Ingress health-check failure drill was deferred.
+
+- The environment was designed as a cost-controlled development laboratory rather than a fully production-approved deployment. HTTPS was deferred because no domain was available.
+
+Final infrastructure deletion, retained backups and remaining AWS costs are recorded in the dated teardown evidence.
 
 ## Proposed production improvements
 

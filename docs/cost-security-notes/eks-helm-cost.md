@@ -41,6 +41,10 @@ One NAT and Single-AZ RDS were intentional temporary cost/availability tradeoffs
 
 ## Final cleanup accounting
 
-No current balance, final cost, budget creation or infrastructure deletion is asserted by this document. After teardown, record verified UTC date, account and Region; reconcile resource inventory against pre-destroy IDs; list intentionally retained ECR/state/backups/logs; recheck Cost Explorer after reporting catches up. Check account-wide charges and other regions separately. Old London resources and billing remain unresolved because the account was inaccessible.
+The [7 December final AWS verification](../evidence/day105/final-aws-verification.txt) records zero remaining Stockholm project compute, network, ECR, logs and owned IAM resources following the approved 57-resource Terraform destruction. The verified encrypted private database snapshot and protected versioned S3 backend are intentionally retained and may continue to incur storage/request charges. Old London resources and billing remain unverified.
+
+The post-teardown Cost Explorer observation covers **1 December inclusive to 7 December exclusive**, across the destination account and all regions. Estimated usage before credits was **$24.83**, applied credits approximately **-$24.83**, and net cost rounded to **$0.00**. The account-plan API reported **$113.11** remaining credits at that observation. These dated figures supersede the earlier balance observations; they exclude 7 December usage and do not establish a settled final bill.
+
+The destination budget count remains **0**. Budget alerts remain an improvement before another deployment. Individual promotional-credit expiry remains unverified; the account-plan expiry remains distinct. Recheck Billing after reporting refreshes. No budget or account-plan settings were changed.
 
 References: [existing cost and cleanup plan](eks-helm-cost-and-cleanup.md), [AWS EKS pricing](https://aws.amazon.com/eks/pricing/), [Cost Explorer timing](https://docs.aws.amazon.com/cost-management/latest/userguide/ce-what-is.html). Use current region-specific pricing for future deployments.
