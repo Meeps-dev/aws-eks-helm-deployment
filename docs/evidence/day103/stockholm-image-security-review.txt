@@ -1,0 +1,38 @@
+DAY 103 — STOCKHOLM ECR SECURITY REVIEW
+Recorded: Thu Dec  3 10:09:03 UTC 2026
+
+{
+    "Status": "COMPLETE",
+    "PublishedIndexDigest": "sha256:d7a47fab3e9f28c400ed5319dd0336be03b7045d58399ed8aa7ca7cdde229ae8",
+    "ScannedDigest": "sha256:6d8c9bfe2f05ad9cf62d3791e2eb81123c6566924ab9f2ed5332fa6396357a3f",
+    "Findings": {
+        "HIGH": 4,
+        "MEDIUM": 2,
+        "UNDEFINED": 1
+    }
+}
+
+MEDIUM | CVE-2026-91094 | dpkg | 1.22.22
+Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-91094
+
+HIGH | CVE-2026-78409 | util-linux | 2.41.5-0+deb13u1
+Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-78409
+
+UNDEFINED | CVE-2026-120666 | openssl | 3.5.9-1~deb13u1
+Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-120666
+
+HIGH | CVE-2026-76642 | util-linux | 2.41.5-0+deb13u1
+Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-76642
+
+HIGH | CVE-2026-78408 | util-linux | 2.41.5-0+deb13u1
+Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-78408
+
+HIGH | CVE-2026-78410 | util-linux | 2.41.5-0+deb13u1
+Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-78410
+
+MEDIUM | CVE-2026-3184 | util-linux | 2.41.5-0+deb13u1
+Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-3184
+
+STOCKHOLM_VULNERABILITY_DETAILS_RETRIEVED
+
+Security approval: PENDING VULNERABILITY REVIEW

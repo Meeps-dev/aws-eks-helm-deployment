@@ -1,0 +1,166 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: users-posts-api
+
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  minReadySeconds: 5
+  progressDeadlineSeconds: 600
+
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: users-posts-chart
+      app.kubernetes.io/instance: users-posts-dev
+      app.kubernetes.io/component: api
+
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: users-posts-chart
+        app.kubernetes.io/instance: users-posts-dev
+        app.kubernetes.io/component: api
+
+    spec:
+      serviceAccountName: users-posts-sa
+      automountServiceAccountToken: false
+
+      terminationGracePeriodSeconds: 90
+
+      nodeSelector:
+        kubernetes.io/os: linux
+        kubernetes.io/arch: amd64
+
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: users-posts-chart
+              app.kubernetes.io/instance: users-posts-dev
+              app.kubernetes.io/component: api
+
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: users-posts-chart
+              app.kubernetes.io/instance: users-posts-dev
+              app.kubernetes.io/component: api
+
+      containers:
+        - name: api
+          image: example.invalid/users-posts-app
+          imagePullPolicy: IfNotPresent
+
+          command:
+            - python
+            - -m
+            - uvicorn
+
+          args:
+            - app.main:app
+            - --host
+            - "0.0.0.0"
+            - --port
+            - "8000"
+            - --timeout-graceful-shutdown
+            - "30"
+
+          lifecycle:
+            preStop:
+              exec:
+                command:
+                  - python
+                  - -c
+                  - "import time; time.sleep(40)"
+
+          ports:
+            - name: http
+              containerPort: 8000
+              protocol: TCP
+
+          envFrom:
+            - configMapRef:
+                name: users-posts-config
+
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 2
+            timeoutSeconds: 2
+            failureThreshold: 30
+
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+
+          volumeMounts:
+            - name: application-secrets
+              mountPath: /mnt/secrets-store
+              readOnly: true
+
+            - name: rds-ca
+              mountPath: /mnt/rds-ca
+              readOnly: true
+            - name: temporary
+              mountPath: /tmp
+
+      volumes:
+        - name: application-secrets
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: users-posts-db-secrets
+
+        - name: rds-ca #encrypt database connections with RDS CA certificate
+          configMap:   
+            name: meeps-rds-ca
+        - name: temporary
+          emptyDir: {}

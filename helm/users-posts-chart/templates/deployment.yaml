@@ -1,0 +1,117 @@
+{{- if .Values.deployment.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: {{ include "users-posts-chart.deploymentName" . }}
+  namespace: {{ .Release.Namespace }}
+
+  labels:
+    {{- include "users-posts-chart.labels" . | nindent 4 }}
+
+spec:
+  {{- if not .Values.autoscaling.enabled }}
+  replicas: {{ .Values.replicaCount }}
+  {{- end }}
+
+  revisionHistoryLimit: 3
+  minReadySeconds: 5
+  progressDeadlineSeconds: 600
+
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      {{- toYaml .Values.rollingUpdate | nindent 6 }}
+
+  selector:
+    matchLabels:
+      {{- include "users-posts-chart.apiSelectorLabels" . | nindent 6 }}
+
+  template:
+    metadata:
+      labels:
+        {{- include "users-posts-chart.apiSelectorLabels" . | nindent 8 }}
+        app.kubernetes.io/part-of: meeps-platform
+        environment: {{ .Values.environment | quote }}
+
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum | quote }}
+
+    spec:
+      serviceAccountName: {{ .Values.serviceAccount.name }}
+      automountServiceAccountToken: {{ .Values.serviceAccount.automountServiceAccountToken }}
+
+      terminationGracePeriodSeconds: {{ .Values.terminationGracePeriodSeconds }}
+
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+
+      nodeSelector:
+        {{- toYaml .Values.nodeSelector | nindent 8 }}
+
+      {{- if .Values.topologySpread.enabled }}
+      topologySpreadConstraints:
+        {{- range $key := list "topology.kubernetes.io/zone" "kubernetes.io/hostname" }}
+        - maxSkew: {{ $.Values.topologySpread.maxSkew }}
+          topologyKey: {{ $key }}
+          whenUnsatisfiable: {{ $.Values.topologySpread.whenUnsatisfiable }}
+
+          labelSelector:
+            matchLabels:
+              {{- include "users-posts-chart.apiSelectorLabels" $ | nindent 14 }}
+        {{- end }}
+      {{- end }}
+
+      containers:
+        - name: api
+
+          image: {{ include "users-posts-chart.image" . | quote }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+
+          command:
+            - python
+            - -m
+            - uvicorn
+
+          args:
+            - app.main:app
+            - --host
+            - "0.0.0.0"
+            - --port
+            - {{ .Values.containerPort | quote }}
+            - --timeout-graceful-shutdown
+            - {{ .Values.gracefulShutdownTimeoutSeconds | quote }}
+
+          lifecycle:
+            preStop:
+              exec:
+                command:
+                  - python
+                  - -c
+                  - {{ printf "import time; time.sleep(%d)" (int .Values.preStopDelaySeconds) | quote }}
+
+          ports:
+            - name: http
+              containerPort: {{ .Values.containerPort }}
+              protocol: TCP
+
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+
+          startupProbe:
+            {{- toYaml .Values.probes.startup | nindent 12 }}
+
+          readinessProbe:
+            {{- toYaml .Values.probes.readiness | nindent 12 }}
+
+          livenessProbe:
+            {{- toYaml .Values.probes.liveness | nindent 12 }}
+
+          {{- include "users-posts-chart.containerConfig" . | nindent 10 }}
+
+      volumes:
+        {{- include "users-posts-chart.volumes" . | nindent 8 }}
+{{- end }}

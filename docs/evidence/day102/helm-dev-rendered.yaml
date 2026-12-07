@@ -1,0 +1,243 @@
+---
+# Source: meeps-api/templates/pdb.yaml
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+
+metadata:
+  name: meeps-api
+  namespace: meeps-dev
+
+  labels:
+    app.kubernetes.io/name: meeps-api
+    app.kubernetes.io/instance: meeps-api
+    helm.sh/chart: meeps-api-0.1.0
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/part-of: meeps-platform
+    environment: "dev"
+
+spec:
+  maxUnavailable: 1
+
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: meeps-api
+      app.kubernetes.io/instance: meeps-api
+      app.kubernetes.io/component: api
+
+---
+# Source: meeps-api/templates/configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+
+metadata:
+  name: meeps-api-config
+  namespace: meeps-dev
+
+  labels:
+    app.kubernetes.io/name: meeps-api
+    app.kubernetes.io/instance: meeps-api
+    helm.sh/chart: meeps-api-0.1.0
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/part-of: meeps-platform
+    environment: "dev"
+
+data:
+  DATABASE_SECRET_FILE: "/mnt/secrets-store/database.json"
+
+---
+# Source: meeps-api/templates/service.yaml
+apiVersion: v1
+kind: Service
+
+metadata:
+  name: meeps-api
+  namespace: meeps-dev
+
+  labels:
+    app.kubernetes.io/name: meeps-api
+    app.kubernetes.io/instance: meeps-api
+    helm.sh/chart: meeps-api-0.1.0
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/part-of: meeps-platform
+    environment: "dev"
+
+spec:
+  type: ClusterIP
+
+  selector:
+    app.kubernetes.io/name: meeps-api
+    app.kubernetes.io/instance: meeps-api
+    app.kubernetes.io/component: api
+
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      protocol: TCP
+
+---
+# Source: meeps-api/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: meeps-api
+  namespace: meeps-dev
+
+  labels:
+    app.kubernetes.io/name: meeps-api
+    app.kubernetes.io/instance: meeps-api
+    helm.sh/chart: meeps-api-0.1.0
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/part-of: meeps-platform
+    environment: "dev"
+
+spec:
+  replicas: 2
+
+  revisionHistoryLimit: 3
+  minReadySeconds: 5
+  progressDeadlineSeconds: 600
+
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: meeps-api
+      app.kubernetes.io/instance: meeps-api
+      app.kubernetes.io/component: api
+
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: meeps-api
+        app.kubernetes.io/instance: meeps-api
+        app.kubernetes.io/component: api
+        app.kubernetes.io/part-of: meeps-platform
+        environment: "dev"
+
+      annotations:
+        checksum/config: "ec46443e54f1352d1565ee86f54b321551bb54a102b3e575195167403eba1be2"
+
+    spec:
+      serviceAccountName: meeps-api
+      automountServiceAccountToken: false
+
+      terminationGracePeriodSeconds: 45
+
+      securityContext:
+        runAsGroup: 10001
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile:
+          type: RuntimeDefault
+
+      nodeSelector:
+        kubernetes.io/arch: amd64
+        kubernetes.io/os: linux
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: ScheduleAnyway
+
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: meeps-api
+              app.kubernetes.io/instance: meeps-api
+              app.kubernetes.io/component: api
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: meeps-api
+              app.kubernetes.io/instance: meeps-api
+              app.kubernetes.io/component: api
+
+      containers:
+        - name: api
+
+          image: "example.invalid/meeps-users-posts-api@sha256:242f5ed5b00375328d72896b117abed382ce664ecaa9a0f1dbc9177dd169df7f"
+          imagePullPolicy: IfNotPresent
+
+          command:
+            - python
+            - -m
+            - uvicorn
+
+          args:
+            - app.main:app
+            - --host
+            - "0.0.0.0"
+            - --port
+            - "8000"
+            - --timeout-graceful-shutdown
+            - "30"
+
+          ports:
+            - name: http
+              containerPort: 8000
+              protocol: TCP
+
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            readOnlyRootFilesystem: true
+
+          resources:
+            limits:
+              cpu: 500m
+              memory: 512Mi
+            requests:
+              cpu: 100m
+              memory: 128Mi
+
+          startupProbe:
+            failureThreshold: 30
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 2
+            timeoutSeconds: 2
+
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /ready
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 3
+
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 2
+          envFrom:
+            - configMapRef:
+                name: meeps-api-config
+          volumeMounts:
+            - name: application-secrets
+              mountPath: "/mnt/secrets-store"
+              readOnly: true
+            - name: temporary
+              mountPath: /tmp
+
+      volumes:
+        - name: application-secrets
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: "meeps-api-database"
+        - name: temporary
+          emptyDir: {}

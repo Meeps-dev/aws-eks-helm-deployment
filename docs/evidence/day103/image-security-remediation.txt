@@ -1,0 +1,67 @@
+DAY 103 — CONTAINER SECURITY REMEDIATION
+Verified: Mon Nov 30 04:03:43 UTC 2026
+
+=== SOURCE REVISION ===
+dc0f376a83bb2f83d18eaaea1ccea6cc2b4bcc73
+
+=== VULNERABILITY SCAN ===
+{
+  "Status": "COMPLETE",
+  "ScannedDigest": "sha256:a9018e771053d94b2882737aa57418436ca9247183ec55badddef46da33be0a4",
+  "Findings": {
+    "MEDIUM": 1
+  }
+}
+
+=== CONTAINER VALIDATION ===
+NON_ROOT_RUNTIME_VERIFIED
+ANYIO_VERSION_VERIFIED
+GET /: HTTP 200
+GET /health: HTTP 200
+GET /ready: HTTP 200
+HARDENED_CONTAINER_VALIDATION_PASSED
+
+=== PACKAGING VALIDATION ===
+=== HELM LINT ===
+==> Linting helm/meeps-api
+[INFO] Chart.yaml: icon is recommended
+
+1 chart(s) linted, 0 chart(s) failed
+==> Linting helm/meeps-api
+[INFO] Chart.yaml: icon is recommended
+
+1 chart(s) linted, 0 chart(s) failed
+==> Linting helm/meeps-api
+[INFO] Chart.yaml: icon is recommended
+
+1 chart(s) linted, 0 chart(s) failed
+HELM_LINT_PASSED
+
+=== HELM RENDERING ===
+HELM_RENDER_PASSED
+
+=== KUSTOMIZE RENDERING ===
+RENDER_PASSED: dev
+RENDER_PASSED: prod
+RENDER_PASSED: dev-migration
+
+=== KUSTOMIZE MANIFEST VALIDATION ===
+dev: 5 resources — PASSED
+prod: 10 resources — PASSED
+dev-migration: 2 resources — PASSED
+KUSTOMIZE_RESOURCE_INVENTORY_PASSED
+KUSTOMIZE_IMMUTABLE_IMAGES_PASSED
+KUSTOMIZE_CONFIGMAP_REFERENCES_PASSED
+KUSTOMIZE_SECURITY_CONFIGURATION_PASSED
+KUSTOMIZE_ENVIRONMENT_SEPARATION_PASSED
+ALL_KUSTOMIZE_VALIDATIONS_PASSED
+
+=== HELM MANIFEST VALIDATION ===
+helm-dev: 4 resources — PASSED
+helm-dev-ingress: 5 resources — PASSED
+helm-prod: 10 resources — PASSED
+helm-migration: 2 resources — PASSED
+HELM_MANIFEST_SECURITY_VALIDATION_PASSED
+HELM_KUSTOMIZE_IMAGE_CONSISTENCY_PASSED
+
+ALL_PACKAGING_VALIDATIONS_PASSED

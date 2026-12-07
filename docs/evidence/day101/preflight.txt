@@ -1,0 +1,27 @@
+DAY 101 — PLATFORM PREFLIGHT
+Verified: Thu Nov 26 21:42:06 UTC 2026
+
+=== CLUSTER ===
+-------------------------------------------------
+|                DescribeCluster                |
++-------------------------+---------+-----------+
+|          Name           | Status  |  Version  |
++-------------------------+---------+-----------+
+|  meeps-eks-helm-dev-eks |  ACTIVE |  1.36     |
++-------------------------+---------+-----------+
+
+=== NODES ===
+NAME                                         STATUS   ROLES    AGE   VERSION               ZONE
+ip-10-60-17-41.eu-west-2.compute.internal    Ready    <none>   24h   v1.36.5-eks-9adbfea   eu-west-2a
+ip-10-60-32-193.eu-west-2.compute.internal   Ready    <none>   24h   v1.36.5-eks-9adbfea   eu-west-2b
+
+=== POD IDENTITY AGENT ===
+NAME                     DESIRED   CURRENT   READY   UP-TO-DATE   AVAILABLE   NODE SELECTOR   AGE
+eks-pod-identity-agent   2         2         2       2            2           <none>          45h
+
+=== CONTROLLER VERSION ===
+LBC_CHART_VERSION=3.6.3
+LBC_APP_VERSION=v3.6.3
+
+=== IAM POLICY CHECKSUM ===
+16f232c9d9f79366fe949c4550ad517a202380058a9e48d45a4e215044a20a6a  infrastructure/terraform/modules/aws-load-balancer-controller/iam-policy.json

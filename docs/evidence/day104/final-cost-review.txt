@@ -1,0 +1,37 @@
+DAY 104 CHECKPOINT 7 — READ-ONLY COST AND RESOURCE REVIEW
+Observed UTC: 2026-12-04T20:39:16.427509+00:00
+Verified account: 753833838884; inventory region: eu-north-1; Cost Explorer scope: account-wide/all regions.
+Cost period: 2026-12-01 inclusive to 2026-12-05 exclusive. December 4 data is partial at observation; every daily result is estimated.
+Usage charges before applied credits USD: 12.6024108723
+Applied credits USD: -12.6024108729
+Net unblended cost USD (rounded to cents): 0.00
+Free Tier account plan: FREE / ACTIVE
+Remaining account-plan credits USD: 107.39759
+Account-plan expiration UTC: 2027-06-01T22:55:12.100000+00:00
+Individual promotional-credit expiration was not returned by this API and is not independently verified.
+DESTINATION_BUDGET_COUNT: 0
+BUDGET_ALERTS_AND_SUBSCRIBERS: NOT_CONFIGURED
+The historical November budget note belongs to the source account and does not establish destination controls.
+
+ONGOING STOCKHOLM RESOURCE INVENTORY
+EKS: 1 active 1.36 cluster, STANDARD support.
+Workers: 2 running t3.small; private IPs only; private subnets with NAT egress; encrypted 30 GiB gp3 roots each.
+NAT: 1 available public NAT gateway.
+RDS: 1 available db.t4g.micro PostgreSQL 15.20, 20 GiB encrypted, Single-AZ, publiclyAccessible=false, 1-day backup retention; isolated DB subnet routes.
+ALB: 1 active internet-facing application load balancer across 2 AZs.
+Allocated Elastic IPv4 addresses: 3 associated addresses returned by EC2; this is not a guarantee of complete AWS-managed public IPv4 billing attribution.
+ECR: users-posts-app repository uses IMMUTABLE tags and scan-on-push; baseline and candidate digest records retained.
+CloudWatch: 1 EKS log group, 3-day retention, 300997024 stored bytes at observation.
+Secrets Manager: 2 active secrets; values were not retrieved.
+S3: 1 Terraform state bucket listed for account; list-buckets is global.
+
+COST_REVIEW_STATUS: FOLLOWUP_REQUIRED_NO_DESTINATION_BUDGET
+Resources continue to incur usage; net 0 reflects applied credits and is not a forecast or spending cap.
+No provisioning, budget/notification updates, plan upgrades, or teardown was performed.
+
+Account-plan expiry in operator timezone: 2027-06-01 23:55:12 WAT (Africa/Lagos).
+The API defines accountPlanExpirationDate as the plan expiry, and does not return individual credit expirations: [GetAccountPlanState API](https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_freetier_GetAccountPlanState.html).
+Cost Explorer refreshes at least daily and some updates can take longer than 24 hours: [AWS Cost Explorer data timing](https://docs.aws.amazon.com/cost-management/latest/userguide/ce-what-is.html).
+BUDGET_CONTROL_EXIT_CRITERION: OUTSTANDING
+INDIVIDUAL_CREDIT_EXPIRY: UNVERIFIED
+Source API snapshot: .git/day104-final/checks-20261204T204109Z/cost/

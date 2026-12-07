@@ -1,0 +1,56 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+
+metadata:
+  name: users-posts-netpol
+
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: users-posts-chart
+      app.kubernetes.io/instance: users-posts-prod
+      app.kubernetes.io/component: api
+
+  policyTypes:
+    - Ingress
+    - Egress
+
+  ingress:
+    - from:
+        - ipBlock:
+            cidr: 10.60.0.0/24
+
+        - ipBlock:
+            cidr: 10.60.1.0/24
+
+      ports:
+        - protocol: TCP
+          port: 8000
+
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+
+      ports:
+        - protocol: UDP
+          port: 53
+
+        - protocol: TCP
+          port: 53
+
+    - to:
+        - ipBlock:
+            cidr: 10.60.48.0/24
+
+        - ipBlock:
+            cidr: 10.60.49.0/24
+
+      ports:
+        - protocol: TCP
+          port: 5432

@@ -1,0 +1,24 @@
+DAY 105 — KUBERNETES AND ALB CLEANUP
+Recorded: Mon Dec  7 01:41:54 UTC 2026
+Region: eu-north-1
+
+=== APPLICATION RELEASE REMOVAL ===
+release "users-posts-dev" uninstalled
+
+=== AWS CLEANUP VALIDATION ===
+ALBs: 0 | Target groups: 0 | Associated SGs: 0 | ELB ENIs: 0
+PROJECT_LOAD_BALANCERS: 0
+PROJECT_TARGET_GROUPS: 0
+RECORDED_LISTENERS_REMOVED_WITH_ALB
+ASSOCIATED_ALB_SECURITY_GROUPS: 0
+PROJECT_ELB_NETWORK_INTERFACES: 0
+AWS_LOAD_BALANCER_CLEANUP_PASSED
+
+=== CONTROLLER REMOVAL ===
+release "aws-load-balancer-controller" uninstalled
+
+=== NAMESPACE CLEANUP ===
+APPLICATION_NAMESPACE_REMOVED
+
+Terraform-managed infrastructure: retained for next checkpoint.
+KUBERNETES_ALB_CLEANUP_PASSED

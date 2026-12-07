@@ -32,3 +32,55 @@ coverage.xml
 .pytest_cache/
 .ruff_cache/
 reports/
+
+# Python environments and generated files
+**/.venv/
+**/venv/
+**/__pycache__/
+**/*.py[cod]
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+**/.coverage
+**/.coverage.*
+**/htmlcov/
+**/test.db
+**/*.sqlite
+**/*.sqlite3
+
+# Environment files and secrets
+**/.env
+**/.env.*
+!**/.env.example
+
+# Terraform generated and state files
+**/.terraform/
+**/*.tfstate
+**/*.tfstate.*
+**/*.tfplan
+**/crash.log
+**/crash.*.log
+
+# Local Kubernetes configuration
+**/kubeconfig
+**/kubeconfig-*
+**/*.kubeconfig
+
+# Private or unsanitised evidence
+docs/evidence/private/
+
+# macOS
+**/.DS_Store
+
+# Terraform local configuration
+**/.terraform/
+**/backend.hcl
+**/*.tfvars
+!**/*.tfvars.example
+**/*.tfvars.json
+**/*.tfplan
+**/*.plan
+**/.terraform.tfstate.lock.info
+
+# Isolated account migration configuration, state, and recovery files
+.migration/

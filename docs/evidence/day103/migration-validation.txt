@@ -1,0 +1,33 @@
+DAY 103 — DATABASE MIGRATION VALIDATION
+Verified: Mon Nov 30 05:02:01 UTC 2026
+
+=== APPROVED IMAGE DIGEST ===
+sha256:a9018e771053d94b2882737aa57418436ca9247183ec55badddef46da33be0a4
+
+=== HELM RELEASE ===
+NAME     	NAMESPACE	REVISION	UPDATED                             	STATUS  	CHART          	APP VERSION
+meeps-api	meeps-dev	1       	2026-11-30 05:56:53.881993 +0100 WAT	deployed	meeps-api-0.1.0	1.0.0      
+
+=== MIGRATION JOBS ===
+NAME                        STATUS     COMPLETIONS   DURATION   AGE
+meeps-api-migration         Complete   1/1           12s        5m22s
+meeps-schema-verification   Complete   1/1           9s         2m9s
+
+=== ALEMBIC MIGRATION LOGS ===
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 5d615fbb68ce, create users and posts
+INFO  [alembic.runtime.migration] Running upgrade 5d615fbb68ce -> 5b41ee61cc77, preserve the users and posts schema
+INFO  [alembic.runtime.migration] Running upgrade 5b41ee61cc77 -> 8a9f3c2d1e70, repair the users and posts schema
+
+=== DATABASE SCHEMA VERIFICATION ===
+DATABASE_LOGIN: meeps_app
+DATABASE: users_posts
+TLS_CONNECTION_VERIFIED
+ALEMBIC_HEAD: 8a9f3c2d1e70
+DATABASE_REVISION: 8a9f3c2d1e70
+TABLE_VERIFIED: users
+TABLE_VERIFIED: posts
+TABLE_VERIFIED: alembic_version
+POSTS_USERS_FOREIGN_KEY_VERIFIED
+DATABASE_SCHEMA_VERIFICATION_PASSED

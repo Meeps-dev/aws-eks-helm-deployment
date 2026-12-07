@@ -1,0 +1,61 @@
+{{- if .Values.migration.enabled }}
+apiVersion: batch/v1
+kind: Job
+
+metadata:
+  name: {{ include "users-posts-chart.migrationJobName" . }}
+  namespace: {{ .Release.Namespace }}
+
+  labels:
+    {{- include "users-posts-chart.labels" . | nindent 4 }}
+    app.kubernetes.io/component: migration
+
+spec:
+  backoffLimit: {{ .Values.migration.backoffLimit }}
+  activeDeadlineSeconds: {{ .Values.migration.activeDeadlineSeconds }}
+
+  template:
+    metadata:
+      labels:
+        {{- include "users-posts-chart.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: migration
+
+    spec:
+      serviceAccountName: {{ .Values.serviceAccount.name }}
+      automountServiceAccountToken: {{ .Values.serviceAccount.automountServiceAccountToken }}
+
+      restartPolicy: Never
+      terminationGracePeriodSeconds: 30
+
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+
+      nodeSelector:
+        {{- toYaml .Values.nodeSelector | nindent 8 }}
+
+      containers:
+        - name: alembic
+
+          image: {{ include "users-posts-chart.image" . | quote }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+
+          command:
+            - python
+            - -m
+            - alembic
+
+          args:
+            - upgrade
+            - head
+
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+
+          resources:
+            {{- toYaml .Values.migration.resources | nindent 12 }}
+
+          {{- include "users-posts-chart.containerConfig" . | nindent 10 }}
+
+      volumes:
+        {{- include "users-posts-chart.volumes" . | nindent 8 }}
+{{- end }}

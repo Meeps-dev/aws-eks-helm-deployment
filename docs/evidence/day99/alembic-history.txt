@@ -1,0 +1,7 @@
+=== ALEMBIC HEADS ===
+8a9f3c2d1e70 (head)
+
+=== ALEMBIC HISTORY ===
+5b41ee61cc77 -> 8a9f3c2d1e70 (head), repair the users and posts schema
+5d615fbb68ce -> 5b41ee61cc77, preserve the users and posts schema
+<base> -> 5d615fbb68ce, create users and posts

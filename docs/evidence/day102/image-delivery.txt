@@ -1,0 +1,48 @@
+DAY 102 — IMMUTABLE IMAGE DELIVERY
+Verified: Sat Nov 28 17:52:46 UTC 2026
+
+=== SOURCE REVISION ===
+Git SHA: 16a856105b7479ecfc6cf4791eae983ed9487aea
+
+=== TEST RESULT ===
+  /Users/user/aws-eks-helm-deployment/application/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+29 passed, 1 warning in 2.61s
+
+=== CONTAINER VALIDATION ===
+NON_ROOT_RUNTIME_PASSED
+SECRET_FILE_CONFIGURATION_PASSED
+SECRET_FILE_MOUNT_PASSED
+GET /: HTTP 200
+GET /health: HTTP 200
+GET /ready: HTTP 200
+HARDENED_CONTAINER_VALIDATION_PASSED
+
+=== ECR REPOSITORY ===
+Repository: meeps-users-posts-api
+Region: eu-west-2
+Tag: 16a856105b7479ecfc6cf4791eae983ed9487aea
+
+=== VULNERABILITY SCAN ===
+{
+    "Status": "COMPLETE",
+    "PublishedIndexDigest": "sha256:784f218bed4f079a3eefa25a7960c01d0b4d1bc1772ac6ff6407f764eca78012",
+    "ScannedDigest": "sha256:242f5ed5b00375328d72896b117abed382ce664ecaa9a0f1dbc9177dd169df7f",
+    "Completed": "2026-11-28T18:33:54+01:00",
+    "Findings": {
+        "HIGH": 15,
+        "MEDIUM": 21,
+        "LOW": 4,
+        "UNDEFINED": 1
+    }
+}
+
+=== IMMUTABLE DIGEST VALIDATION ===
+Git SHA: 16a856105b7479ecfc6cf4791eae983ed9487aea
+Image digest: sha256:784f218bed4f079a3eefa25a7960c01d0b4d1bc1772ac6ff6407f764eca78012
+Platform: linux/amd64
+Image revision label: verified
+Local and pulled image IDs: match
+ECR_DIGEST_PULL_VALIDATION_PASSED

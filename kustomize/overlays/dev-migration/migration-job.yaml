@@ -1,0 +1,92 @@
+apiVersion: batch/v1
+kind: Job
+
+metadata:
+  name: users-posts-migrate
+
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 300
+
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: users-posts-chart
+        app.kubernetes.io/instance: users-posts-dev
+        app.kubernetes.io/component: migration
+
+    spec:
+      serviceAccountName: users-posts-sa
+      automountServiceAccountToken: false
+
+      restartPolicy: Never
+      terminationGracePeriodSeconds: 30
+
+      nodeSelector:
+        kubernetes.io/os: linux
+        kubernetes.io/arch: amd64
+
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+
+      containers:
+        - name: alembic
+          image: example.invalid/users-posts-app
+          imagePullPolicy: IfNotPresent
+
+          command:
+            - python
+            - -m
+            - alembic
+
+          args:
+            - upgrade
+            - head
+
+          envFrom:
+            - configMapRef:
+                name: users-posts-config
+
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+
+          volumeMounts:
+            - name: application-secrets
+              mountPath: /mnt/secrets-store
+              readOnly: true
+
+            - name: rds-ca
+              mountPath: /mnt/rds-ca
+              readOnly: true
+            - name: temporary
+              mountPath: /tmp
+
+      volumes:
+        - name: application-secrets
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: users-posts-db-secrets
+
+        - name: rds-ca
+          configMap:
+            name: meeps-rds-ca
+        - name: temporary
+          emptyDir: {}

@@ -1,0 +1,150 @@
+DAY 105 — TERRAFORM INFRASTRUCTURE TEARDOWN
+Recorded UTC: 2026-12-07T03:57:13.965586+00:00
+Region: eu-north-1
+
+=== REVIEWED DESTROY PLAN ===
+DELETE: aws_ecr_lifecycle_policy.application[0]
+DELETE: aws_ecr_repository.application[0]
+DELETE: aws_eks_addon.secrets_store_csi
+DELETE: module.application_pod_identity.aws_eks_pod_identity_association.application["users-posts-sa"]
+DELETE: module.application_pod_identity.aws_iam_policy.secret_access
+DELETE: module.application_pod_identity.aws_iam_role.this
+DELETE: module.application_pod_identity.aws_iam_role_policy_attachment.secret_access
+DELETE: module.application_pod_identity.aws_secretsmanager_secret.database
+DELETE: module.aws_load_balancer_controller.aws_iam_policy.this
+DELETE: module.aws_load_balancer_controller.aws_iam_role.this
+DELETE: module.aws_load_balancer_controller.aws_iam_role_policy_attachment.this
+DELETE: module.eks_compute.aws_eks_addon.coredns
+DELETE: module.eks_compute.aws_eks_addon.kube_proxy
+DELETE: module.eks_compute.aws_eks_addon.pod_identity_agent
+DELETE: module.eks_compute.aws_eks_addon.vpc_cni
+DELETE: module.eks_compute.aws_eks_node_group.this
+DELETE: module.eks_compute.aws_iam_openid_connect_provider.cluster
+DELETE: module.eks_compute.aws_iam_role.vpc_cni
+DELETE: module.eks_compute.aws_iam_role_policy_attachment.vpc_cni
+DELETE: module.eks_compute.aws_launch_template.nodes
+DELETE: module.eks_control_plane.aws_cloudwatch_log_group.control_plane
+DELETE: module.eks_control_plane.aws_eks_access_entry.administrator
+DELETE: module.eks_control_plane.aws_eks_access_policy_association.administrator
+DELETE: module.eks_control_plane.aws_eks_cluster.this
+DELETE: module.eks_iam.aws_iam_policy.administrator_aws_access
+DELETE: module.eks_iam.aws_iam_role.administrator
+DELETE: module.eks_iam.aws_iam_role.cluster
+DELETE: module.eks_iam.aws_iam_role.node
+DELETE: module.eks_iam.aws_iam_role_policy_attachment.administrator_aws_access
+DELETE: module.eks_iam.aws_iam_role_policy_attachment.cluster_policy
+DELETE: module.eks_iam.aws_iam_role_policy_attachment.node_ecr_pull
+DELETE: module.eks_iam.aws_iam_role_policy_attachment.node_worker
+DELETE: module.network.aws_eip.nat
+DELETE: module.network.aws_internet_gateway.this
+DELETE: module.network.aws_nat_gateway.this
+DELETE: module.network.aws_route.private_eks_default_ipv4
+DELETE: module.network.aws_route.public_default_ipv4
+DELETE: module.network.aws_route_table.private_eks
+DELETE: module.network.aws_route_table.private_rds
+DELETE: module.network.aws_route_table.public
+DELETE: module.network.aws_route_table_association.private_eks["eu-north-1a"]
+DELETE: module.network.aws_route_table_association.private_eks["eu-north-1b"]
+DELETE: module.network.aws_route_table_association.private_rds["eu-north-1a"]
+DELETE: module.network.aws_route_table_association.private_rds["eu-north-1b"]
+DELETE: module.network.aws_route_table_association.public["eu-north-1a"]
+DELETE: module.network.aws_route_table_association.public["eu-north-1b"]
+DELETE: module.network.aws_subnet.private_eks["eu-north-1a"]
+DELETE: module.network.aws_subnet.private_eks["eu-north-1b"]
+DELETE: module.network.aws_subnet.private_rds["eu-north-1a"]
+DELETE: module.network.aws_subnet.private_rds["eu-north-1b"]
+DELETE: module.network.aws_subnet.public["eu-north-1a"]
+DELETE: module.network.aws_subnet.public["eu-north-1b"]
+DELETE: module.network.aws_vpc.this
+DELETE: module.rds.aws_db_instance.this
+DELETE: module.rds.aws_db_subnet_group.this
+DELETE: module.rds.aws_security_group.this
+DELETE: module.rds.aws_vpc_security_group_ingress_rule.postgres
+RESOURCES_TO_DESTROY: 57
+RESOURCES_TO_ADD: 0
+RESOURCES_TO_CHANGE: 0
+PROTECTED_S3_RESOURCES_IN_PLAN: 0
+SNAPSHOT_AND_ENCRYPTION_KEY_ACTIONS_IN_PLAN: 0
+DELETE_TYPE: aws_cloudwatch_log_group 1
+DELETE_TYPE: aws_db_instance 1
+DELETE_TYPE: aws_db_subnet_group 1
+DELETE_TYPE: aws_ecr_lifecycle_policy 1
+DELETE_TYPE: aws_ecr_repository 1
+DELETE_TYPE: aws_eip 1
+DELETE_TYPE: aws_eks_access_entry 1
+DELETE_TYPE: aws_eks_access_policy_association 1
+DELETE_TYPE: aws_eks_addon 5
+DELETE_TYPE: aws_eks_cluster 1
+DELETE_TYPE: aws_eks_node_group 1
+DELETE_TYPE: aws_eks_pod_identity_association 1
+DELETE_TYPE: aws_iam_openid_connect_provider 1
+DELETE_TYPE: aws_iam_policy 3
+DELETE_TYPE: aws_iam_role 6
+DELETE_TYPE: aws_iam_role_policy_attachment 7
+DELETE_TYPE: aws_internet_gateway 1
+DELETE_TYPE: aws_launch_template 1
+DELETE_TYPE: aws_nat_gateway 1
+DELETE_TYPE: aws_route 2
+DELETE_TYPE: aws_route_table 3
+DELETE_TYPE: aws_route_table_association 6
+DELETE_TYPE: aws_secretsmanager_secret 1
+DELETE_TYPE: aws_security_group 1
+DELETE_TYPE: aws_subnet 6
+DELETE_TYPE: aws_vpc 1
+DELETE_TYPE: aws_vpc_security_group_ingress_rule 1
+DESTROY_ONLY_PLAN_VERIFIED
+
+=== TERRAFORM APPLY RESULT ===
+Apply complete! Resources: 0 added, 0 changed, 57 destroyed.
+
+=== RESOURCE DELETION VERIFICATION ===
+POST_DESTROY_VALIDATION_FROM_FINAL_AWS_AUDIT
+OBSERVED_UTC: 2026-12-07T03:52:41.472436+00:00
+DESTINATION_ACCOUNT_AND_REGION_VERIFIED
+REMAINING_TERRAFORM_MANAGED_RESOURCES: 0
+DESTINATION_BACKEND_VERIFIED
+TERRAFORM_STATE_LINEAGE_VERIFIED
+FINAL_TERRAFORM_STATE_EMPTY
+PROJECT_EKS_CLUSTERS: 0
+PROJECT_RDS_INSTANCES: 0
+PROJECT_ALBS: 0
+PROJECT_TARGET_GROUPS: 0
+ACTIVE_PROJECT_NAT_GATEWAYS: 0
+PROJECT_VPCS: 0
+PROJECT_SUBNETS: 0
+PROJECT_ROUTE_TABLES: 0
+PROJECT_SECURITY_GROUPS: 0
+PROJECT_ENIS: 0
+NON_TERMINATED_PROJECT_INSTANCES: 0
+RETAINED_WORKER_VOLUMES: 0
+PROJECT_ELASTIC_IPS: 0
+PROJECT_INTERNET_GATEWAYS: 0
+PROJECT_ECR_REPOSITORIES: 0
+PROJECT_EKS_LOG_GROUPS: 0
+REMAINING_PROJECT_IAM_ROLES: 0
+REMAINING_PROJECT_IAM_POLICIES: 0
+REMAINING_PROJECT_INSTANCE_PROFILES: 0
+REMAINING_PROJECT_OIDC_PROVIDERS: 0
+PROJECT_COMPUTE_NETWORK_AND_IAM_CLEANUP_VERIFIED
+
+OBSERVED_UTC: 2026-12-07T03:52:41.473066+00:00
+APPLICATION_SECRET: SCHEDULED_FOR_DELETION
+ADMINISTRATOR_SECRET: ABSENT
+DATABASE_SECRET_CLEANUP_VERIFIED
+RETAINED_MANUAL_BACKUP: AVAILABLE_ENCRYPTED_PRIVATE
+BACKUP_KMS_KEY: ENABLED
+ACTUAL_TLS_DATA_AND_TEMPORARY_CLEANUP_EVIDENCE_VERIFIED
+TEMPORARY_RESTORE: ABSENT
+STATE_BACKEND: EXPECTED_OWNER_VERSIONED_ENCRYPTED_PRIVATE_WITH_STATE_KEY
+RETAINED_SNAPSHOT_AND_STATE_STORAGE_MAY_CONTINUE_TO_INCUR_COST
+RETAINED_RESOURCE_CONTROLS_VERIFIED
+
+EXPENSIVE_STOCKHOLM_RESOURCES_REMOVED
+
+=== RETENTION DECISIONS ===
+Database backup: retained, encrypted and private; actual restore TLS/data verification passed.
+Bootstrap Terraform state backend: excluded from destruction; retained, versioned, encrypted and private.
+Application Terraform state: empty.
+Retained snapshot and state storage may continue to incur charges.
+
+TERRAFORM_TEARDOWN_EVIDENCE_CAPTURED

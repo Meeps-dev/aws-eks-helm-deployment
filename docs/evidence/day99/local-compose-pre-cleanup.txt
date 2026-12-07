@@ -1,0 +1,13 @@
+=== LOCAL COMPOSE STATE BEFORE CLEANUP ===
+NAME                               IMAGE                                    COMMAND                  SERVICE   CREATED             STATUS                      PORTS
+meeps-week15-preflight-api-1       meeps-users-posts-api:week15-preflight   "python -m uvicorn a…"   api       23 minutes ago      Up 23 minutes (healthy)     127.0.0.1:8000->8000/tcp
+meeps-week15-preflight-db-1        postgres:15                              "docker-entrypoint.s…"   db        About an hour ago   Up 44 minutes (healthy)     5432/tcp
+meeps-week15-preflight-migrate-1   meeps-users-posts-api:week15-preflight   "alembic upgrade head"   migrate   54 minutes ago      Exited (0) 54 minutes ago   
+
+=== PROJECT VOLUMES BEFORE CLEANUP ===
+DRIVER    VOLUME NAME
+local     meeps-week15-preflight_postgres_data
+
+=== PROJECT NETWORKS BEFORE CLEANUP ===
+NETWORK ID     NAME                             DRIVER    SCOPE
+2757fbbbca67   meeps-week15-preflight_default   bridge    local

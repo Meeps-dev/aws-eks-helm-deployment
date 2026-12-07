@@ -1,0 +1,28 @@
+Operational scripts updated on 2 December 2026
+
+Shared target: scripts/eks-target.json
+Account: 753833838884
+Region: eu-north-1
+Profile: meeps-753833838884
+Context: users-posts-app-stockholm
+Application directory: application/users-posts-app/
+
+Passed:
+- 154 offline script tests (account isolation, state/context checks, endpoint
+  safety, installer backups/idempotency, shell environment, bootstrap, image
+  packaging guards, schema-release separation and rollback selection)
+- Python Ruff checks on the operational implementations
+- Bash/zsh entrypoint syntax checks and whitespace checks
+- Offline --help for package/deploy/rollback
+- Live read-only load-eks-context.sh verification: EKS_CONTEXT_LOADED
+- Project and default kubeconfig links select the configured destination
+- Installer performed with backups; second run reported already installed
+- Operational script tests added to CI without AWS credentials
+
+The EC2/systemd scripts are archived behind explicit opt-in. Normal application
+commands use destination ECR and Helm. Future schema migrations use a separate
+release while the existing API Deployment remains enabled. The completed
+one-off rebuild script refuses to run again after successful verification.
+
+No application upgrade, rollback, image publication, credential rotation or
+cloud infrastructure changes were performed for this script update.

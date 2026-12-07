@@ -1,0 +1,11 @@
+GET                  /
+GET,HEAD             /docs
+GET,HEAD             /docs/oauth2-redirect
+GET                  /health
+GET,HEAD             /openapi.json
+POST                 /posts/users/{user_id}
+GET                  /posts/users/{user_id}
+GET                  /ready
+GET,HEAD             /redoc
+POST                 /users/
+GET                  /users/

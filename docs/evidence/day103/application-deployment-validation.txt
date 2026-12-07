@@ -1,0 +1,63 @@
+DAY 103 — APPLICATION DEPLOYMENT
+Verified: Mon Nov 30 15:48:35 UTC 2026
+
+=== HELM RELEASE ===
+NAME     	NAMESPACE	REVISION	UPDATED                             	STATUS  	CHART          	APP VERSION
+users-posts-dev	meeps-dev	2       	2026-11-30 16:34:35.475976 +0100 WAT	deployed	meeps-api-0.1.0	1.0.0      
+
+=== APPROVED IMAGE DIGEST ===
+sha256:6d8c9bfe2f05ad9cf62d3791e2eb81123c6566924ab9f2ed5332fa6396357a3f
+
+=== APPLICATION RESOURCES ===
+NAME                        READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/users-posts-api   2/2     2            2           14m
+
+NAME                                   DESIRED   CURRENT   READY   AGE
+replicaset.apps/users-posts-api-86d6b88f49   2         2         2       14m
+
+NAME                             READY   STATUS    RESTARTS   AGE
+pod/users-posts-api-86d6b88f49-27x8m   1/1     Running   0          14m
+pod/users-posts-api-86d6b88f49-bk96v   1/1     Running   0          14m
+
+NAME                TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)   AGE
+service/users-posts-svc   ClusterIP   172.20.142.136   <none>        80/TCP    14m
+
+NAME                                   MIN AVAILABLE   MAX UNAVAILABLE   ALLOWED DISRUPTIONS   AGE
+poddisruptionbudget.policy/users-posts-api   N/A             1                 1                     14m
+
+=== ROLLOUT VALIDATION ===
+POD_READY: meeps-api-86d6b88f49-27x8m
+NODE: ip-10-60-17-41.eu-west-2.compute.internal
+POD_READY: meeps-api-86d6b88f49-bk96v
+NODE: ip-10-60-32-193.eu-west-2.compute.internal
+DEPLOYMENT_REPLICAS_VERIFIED: 2/2
+READY_SERVICE_ENDPOINTS_VERIFIED: 2
+WORKLOAD_IMAGE_REFERENCES_VERIFIED
+APPLICATION_AVAILABILITY_VALIDATION_PASSED
+
+=== POD CONNECTIVITY ===
+
+=== VALIDATING pod/meeps-api-86d6b88f49-27x8m ===
+CSI_SECRET_MOUNT_VERIFIED
+PRIVATE_RDS_TLS_CONNECTION_VERIFIED
+GET /: HTTP 200
+GET /health: HTTP 200
+GET /ready: HTTP 200
+APPLICATION_POD_VALIDATION_PASSED
+
+=== VALIDATING pod/meeps-api-86d6b88f49-bk96v ===
+CSI_SECRET_MOUNT_VERIFIED
+PRIVATE_RDS_TLS_CONNECTION_VERIFIED
+GET /: HTTP 200
+GET /health: HTTP 200
+GET /ready: HTTP 200
+APPLICATION_POD_VALIDATION_PASSED
+
+ALL_APPLICATION_PODS_VALIDATED
+
+=== INTERNAL SERVICE VALIDATION ===
+INTERNAL_SERVICE_DNS_RESOLUTION_PASSED
+Service GET /: HTTP 200
+Service GET /health: HTTP 200
+Service GET /ready: HTTP 200
+INTERNAL_CLUSTERIP_SERVICE_PASSED

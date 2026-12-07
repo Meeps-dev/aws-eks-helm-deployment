@@ -1,0 +1,117 @@
+DAY 105 — FINAL SECURITY AND COST REVIEW
+Recorded UTC: 2026-12-07T01:09:20.832024+00:00
+Recorded WAT: 2026-12-07T02:09:20.832024+01:00
+Region: eu-north-1
+Assessment consolidated from dated captures; no infrastructure refresh or changes performed.
+
+=== REPOSITORY SECURITY ===
+Source scan completed UTC: 2026-12-07T01:05:22.502028+00:00
+Source scan capture: scan.1a543bzf
+Scanner: ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+SCANNED_HEAD: babe20e5f8dc86b5c23c3b39c1f3da351eee6f45
+STAGED_TREE: efb2a2156aa9a2a835c952e4c58beb15189f667a
+GIT_HISTORY_SECRET_SCAN_PASSED
+STAGED_SOURCE_SECRET_SCAN_PASSED
+UNTRACKED_SOURCE_SECRET_SCAN_PASSED
+UNSTAGED_SOURCE_SECRET_SCAN_PASSED
+FINAL_REPOSITORY_SECURITY_SCAN_PASSED
+Zero findings in all four redacted reports. Source snapshot stable; index unchanged during scan.
+Ignored private directories were not mounted in the scanner.
+This new consolidated file postdates that source scan. Final content validation is recorded
+in the source manifests under .git/day105/final-review/latest-security-scan.txt.
+
+=== PRE-TEARDOWN INVENTORY ===
+capturedStartUTC: "2026-12-06T20:52:54.022362+00:00"
+capturedEndUTC: "2026-12-06T20:54:54.875137+00:00"
+region: "eu-north-1"
+terraformResourceAddresses: 68
+projectEksClusters: 1
+managedNodeGroups: 1
+eksAddons: 5
+podIdentityAssociations: 1
+runningProjectEc2Instances: 2
+projectWorkerVolumes: 2
+allCapturedWorkerVolumesEncrypted: true
+workerVolumeTotalGiB: 60
+activeNatGateways: 1
+projectNetworkInterfaces: 12
+projectSecurityGroups: 5
+projectSubnets: 6
+projectRouteTables: 4
+projectInternetGateways: 1
+projectLoadBalancers: 1
+projectTargetGroups: 1
+projectListeners: 1
+projectRdsInstances: 1
+rdsSnapshots: 2
+rdsManualSnapshots: 0
+rdsAutomatedSnapshots: 2
+rdsBackupVerification: "NOT_RESTORE_VERIFIED; USER REQUIRES VERIFIED INDEPENDENT BACKUP BEFORE FUTURE DELETION"
+rdsConfigurations: [{"DBInstanceStatus": "available", "DBInstanceClass": "db.t4g.micro", "EngineVersion": "15.20", "PubliclyAccessible": false, "StorageEncrypted": true, "DeletionProtection": false, "BackupRetentionPeriod": 1, "LatestRestorableTime": "2026-12-06T20:49:40+00:00"}]
+ecrImageRecords: 15
+ecrTaggedImageRecords: 5
+terraformOwnedIamRolesCaptured: 6
+projectEksLogGroups: 1
+logRetentionDays: [3]
+eksVersion: "1.36"
+eksStatus: "ACTIVE"
+errors: []
+resourceMutationPerformed: false
+secretValuesRetrieved: false
+projectNatElasticIps: 1
+albServiceManagedPublicIpv4Addresses: 2
+workerInstancesWithPublicIpv4: 0
+workerImdsHttpTokens: ["required", "required"]
+rdsSkipFinalSnapshotTerraform: true
+rdsDeleteAutomatedBackupsTerraform: true
+applicationSecretRecoveryWindowDaysTerraform: 7
+ecrForceDeleteTerraform: false
+ecrUntaggedImageRecords: 10
+The NAT EIP is Terraform-owned; ALB service-managed public addresses follow ALB cleanup.
+Raw owned identifiers remain private. Unscoped resources are not a deletion list.
+AWS_PRE_TEARDOWN_INVENTORY_CAPTURED
+
+=== AWS COST REVIEW ===
+=== DATED COST CAPTURE — DERIVED TEXT SUMMARY ===
+Observed UTC: 2026-12-06T20:52:04.257355+00:00
+Text exported UTC: 2026-12-07T01:09:20.832024+00:00
+Scope: account-wide, all regions; no fresh AWS query during consolidation.
+Cost period: 2026-12-01 inclusive to 2026-12-06 exclusive.
+Credit: USD -22.1212590877
+Tax: USD 0
+Usage: USD 22.1212590795
+NET_UNBLENDED_COST_USD: 0.00
+December 6 partial usage USD: 0.6513666895
+December 6 partial applied credits USD: -0.6513666907
+December 6 partial net USD, rounded: 0.00
+All returned daily results estimated: True
+ACCOUNT_PLAN: FREE
+PLAN_STATUS: ACTIVE
+REMAINING_PLAN_CREDITS_USD: 95.166051
+ACCOUNT_PLAN_EXPIRY_UTC: 2027-06-01T22:55:12.100000+00:00
+INDIVIDUAL_PROMOTIONAL_CREDIT_EXPIRY: UNVERIFIED
+BUDGET_COUNT_NORMALIZED: 0; no budgets or continuation token returned.
+Earlier empty unfiltered CLI output was inconclusive; explicit field projection resolved it.
+BUDGET_ALERT_CONFIGURATION: OUTSTANDING
+Billing estimates may lag. Zero net after credits is not a spending cap or proof of stopped usage.
+AWS_COST_REVIEW_CAPTURED
+
+=== SECURITY DECISIONS ===
+All recorded temporary image-security exceptions expired; no automatic extension.
+Further live deployment is not authorized by those exceptions.
+Recorded image findings remain 4 HIGH and 2 MEDIUM; no fresh image scan during consolidation.
+Application HTTPS: deferred. Production security approval: not established.
+
+=== CLEANUP STATUS ===
+Teardown pending; no backup, deletion or infrastructure change performed.
+RDS retention decision: VERIFIED BACKUP REQUIRED BEFORE RDS DELETION.
+Independent backup/restore verification: not established. Automated snapshots alone are insufficient evidence.
+Current RDS Terraform settings skip the final snapshot and remove automated backups.
+ECR disposition remains to be settled in the teardown plan; preserve required artifact evidence first.
+Do not remove running-workload images. force_delete=false requires an empty repository for normal deletion.
+Retain the secured Terraform state bucket; retain the required verified database backup.
+
+This is a dated inventory and assessment, not a declaration that every security issue is resolved.
+Billing figures are estimates, not a final settled bill. No teardown or production acceptance is asserted.
+
+FINAL_SECURITY_COST_REVIEW_CAPTURED

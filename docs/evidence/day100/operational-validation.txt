@@ -1,0 +1,88 @@
+DAY 100 — EKS OPERATIONAL VALIDATION
+Verified: Wed Nov 25 21:06:01 UTC 2026
+
+=== KUBERNETES ADMINISTRATOR ACCESS ===
+yes
+yes
+
+=== NODE READINESS ===
+node/ip-10-60-22-13.eu-west-2.compute.internal condition met
+node/ip-10-60-45-12.eu-west-2.compute.internal condition met
+NAME                                        STATUS   ROLES    AGE   VERSION               ZONE         INSTANCE-TYPE
+ip-10-60-22-13.eu-west-2.compute.internal   Ready    <none>   19h   v1.36.5-eks-9adbfea   eu-west-2a   t3.small
+ip-10-60-45-12.eu-west-2.compute.internal   Ready    <none>   19h   v1.36.5-eks-9adbfea   eu-west-2b   t3.small
+
+=== SYSTEM COMPONENTS ===
+daemon set "aws-node" successfully rolled out
+daemon set "kube-proxy" successfully rolled out
+deployment "coredns" successfully rolled out
+daemon set "eks-pod-identity-agent" successfully rolled out
+NAME                           READY   STATUS    RESTARTS   AGE
+aws-node-xf9w7                 2/2     Running   0          19h
+aws-node-xmnkn                 2/2     Running   0          19h
+coredns-7f9cb89577-47s5d       1/1     Running   0          19h
+coredns-7f9cb89577-76jtk       1/1     Running   0          19h
+eks-pod-identity-agent-7c4bm   1/1     Running   0          19h
+eks-pod-identity-agent-bz47p   1/1     Running   0          19h
+kube-proxy-5r4cl               1/1     Running   0          19h
+kube-proxy-hh7rh               1/1     Running   0          19h
+
+CLUSTER_HEALTH_VALIDATION_PASSED
+
+
+=== MANAGED ADD-ONS ===
+{
+    "Name": "vpc-cni",
+    "Version": "v1.22.4-eksbuild.14",
+    "Status": "ACTIVE",
+    "HealthIssues": []
+}
+{
+    "Name": "coredns",
+    "Version": "v1.14.7-eksbuild.35",
+    "Status": "ACTIVE",
+    "HealthIssues": []
+}
+{
+    "Name": "kube-proxy",
+    "Version": "v1.36.0-eksbuild.65",
+    "Status": "ACTIVE",
+    "HealthIssues": []
+}
+{
+    "Name": "eks-pod-identity-agent",
+    "Version": "v1.4.1-eksbuild.3",
+    "Status": "ACTIVE",
+    "HealthIssues": []
+}
+
+=== VPC POD ADDRESSING ===
+VPC_POD_ADDRESSING_PASSED
+
+=== CROSS-NODE HTTP ===
+Node A to Node B: passed
+Node B to Node A: passed
+
+=== INTERNAL KUBERNETES DNS ===
+Server:		172.20.0.10
+Address:	172.20.0.10:53
+
+Name:	kubernetes.default.svc.cluster.local
+Address: 172.20.0.1
+
+
+Server:		172.20.0.10
+Address:	172.20.0.10:53
+
+Name:	kubernetes.default.svc.cluster.local
+Address: 172.20.0.1
+
+
+
+=== CLUSTERIP SERVICE ROUTING ===
+Service DNS and HTTP routing: passed
+
+KUBERNETES_NETWORK_VALIDATION_PASSED
+
+=== TERRAFORM MANAGED RESOURCE COUNT ===
+      42

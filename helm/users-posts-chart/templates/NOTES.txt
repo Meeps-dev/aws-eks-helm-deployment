@@ -1,0 +1,36 @@
+Meeps Users and Posts API
+
+Release: {{ .Release.Name }}
+Namespace: {{ .Release.Namespace }}
+
+Image: {{ include "users-posts-chart.image" . }}
+
+{{- if .Values.migration.enabled }}
+
+Database migration phase enabled.
+
+Verify migration Job completion before enabling the API Deployment.
+
+{{- else if .Values.deployment.enabled }}
+
+Application Deployment enabled.
+
+Service:
+  {{ include "users-posts-chart.serviceName" . }}:{{ .Values.service.port }}
+
+Health endpoints:
+  /
+  /health
+  /ready
+
+{{- end }}
+
+Secret delivery uses AWS Secrets Manager and the Secrets Store CSI Driver.
+
+{{- if not .Values.ingress.enabled }}
+
+Ingress is disabled.
+
+{{- end }}
+
+Use a verified ECR repository URI before installing this chart.

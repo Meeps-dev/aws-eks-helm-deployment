@@ -1,0 +1,5 @@
+=== LOCAL COMPOSE CLEANUP VERIFICATION ===
+Containers: removed
+Volumes: removed
+Networks: removed
+LOCAL_COMPOSE_CLEANUP_PASSED

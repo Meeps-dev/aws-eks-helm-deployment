@@ -1,0 +1,23 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: meeps-dev
+
+resources:
+  - ../../base/config
+  - migration-job.yaml
+
+images:
+  - name: example.invalid/users-posts-app
+    newName: 753833838884.dkr.ecr.eu-north-1.amazonaws.com/users-posts-app
+    digest: "sha256:d7a47fab3e9f28c400ed5319dd0336be03b7045d58399ed8aa7ca7cdde229ae8"
+
+labels:
+  - pairs:
+      app.kubernetes.io/name: users-posts-chart
+      app.kubernetes.io/instance: users-posts-dev
+      environment: dev
+      app.kubernetes.io/part-of: meeps-platform
+      app.kubernetes.io/managed-by: Kustomize
+    includeTemplates: true
+    includeSelectors: false

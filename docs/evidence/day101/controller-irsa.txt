@@ -1,0 +1,33 @@
+DAY 101 — CONTROLLER IAM AND IRSA
+Verified: Fri Nov 27 19:16:19 UTC 2026
+
+=== TERRAFORM APPLY ===
+Apply complete! Resources: 3 added, 0 changed, 0 destroyed.
+
+=== IAM POLICY CHECKSUM ===
+16f232c9d9f79366fe949c4550ad517a202380058a9e48d45a4e215044a20a6a  /Users/user/aws-eks-helm-deployment/infrastructure/terraform/modules/aws-load-balancer-controller/iam-policy.json
+
+=== IDENTITY VALIDATION ===
+LIVE_IRSA_TRUST_POLICY_PASSED
+CONTROLLER_POLICY_ATTACHMENT_PASSED
+DEPLOYED_IAM_POLICY_MATCHES_SOURCE
+CONTROLLER_SERVICEACCOUNT_IRSA_BINDING_PASSED
+NODE_ROLE_PERMISSION_ISOLATION_PASSED
+CONTROLLER_IRSA_CONFIGURATION_PASSED
+
+=== SERVICEACCOUNT ===
+NAME                           AGE
+aws-load-balancer-controller   13m
+
+=== IAM PERMISSION SIMULATION ===
+----------------------------------------------------------------
+|                    SimulatePrincipalPolicy                   |
++---------------------------------------------+----------------+
+|                   Action                    |   Decision     |
++---------------------------------------------+----------------+
+|  ec2:DescribeVpcs                           |  allowed       |
+|  elasticloadbalancing:DescribeLoadBalancers |  allowed       |
+|  secretsmanager:GetSecretValue              |  implicitDeny  |
+|  iam:CreateUser                             |  implicitDeny  |
+|  s3:PutObject                               |  implicitDeny  |
++---------------------------------------------+----------------+

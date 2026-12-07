@@ -1,0 +1,49 @@
+DAY 104 — ALB PROVISIONING AND TARGET HEALTH
+Region: eu-north-1
+Recorded: Fri Dec  4 13:22:55 UTC 2026
+
+=== INGRESS ===
+NAME                  CLASS   HOSTS   ADDRESS                                                                    PORTS   AGE
+users-posts-ingress   alb     *       k8s-meepsdev-userspos-93cf627963-1623915989.eu-north-1.elb.amazonaws.com   80      76m
+
+=== TARGET GROUP BINDING ===
+NAME                               SERVICE-NAME      SERVICE-PORT   TARGET-TYPE   AGE
+k8s-meepsdev-userspos-4c9b59a93a   users-posts-svc   80             ip            76m
+
+=== ALB AND TARGET VALIDATION ===
+Waiting for both application targets to become healthy...
+ALB_STATUS: active
+ALB_SCHEME: internet-facing
+CONTROLLER_OWNERSHIP_VERIFIED
+PUBLIC_SUBNET_SELECTION_VERIFIED
+HTTP_LISTENER_AND_FORWARDING_VERIFIED
+RESTRICTED_ALB_SECURITY_GROUP_VERIFIED
+TARGET_TYPE: ip
+HEALTH_CHECK_PATH: /ready
+HEALTH_CHECK_SUCCESS_CODE: 200
+HEALTHY_POD_TARGET: 10.60.31.245:8000
+HEALTHY_POD_TARGET: 10.60.47.152:8000
+HEALTHY_TARGETS: 2/2
+ALB_TARGET_GROUP_VALIDATION_PASSED
+
+=== EXTERNAL HTTP VALIDATION ===
+=== GET / ===
+{"status":"API is running"}
+HTTP 200
+
+=== GET /health ===
+{"status":"healthy"}
+HTTP 200
+
+=== GET /ready ===
+{"status":"ready"}
+HTTP 200
+
+EXTERNAL_ALB_CONNECTIVITY_PASSED
+
+=== HELM RELEASE HISTORY ===
+REVISION	UPDATED                 	STATUS    	CHART                  	APP VERSION	DESCRIPTION     
+1       	Wed Dec  2 12:51:09 2026	superseded	users-posts-chart-0.1.0	1.0.0      	Install complete
+2       	Fri Dec  4 13:06:16 2026	deployed  	users-posts-chart-0.1.0	1.0.0      	Upgrade complete
+
+ALB_PROVISIONING_CHECKPOINT_PASSED

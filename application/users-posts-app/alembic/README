@@ -1,0 +1,9 @@
+Users and Posts schema migrations
+
+This directory belongs to application/users-posts-app/ and stores the Alembic
+history for users_posts. Current deployment commands run migrations through the separate users-posts-schema 
+Helm release and users-posts-migrate Job before upgrading users-posts-dev. The API Deployment stays enabled during upgrades.
+
+Use the maintained application scripts from the repository root. Do not run an
+automatic downgrade as part of Helm rollback, and do not treat migrations as a
+backup or recovery of old-account database records.

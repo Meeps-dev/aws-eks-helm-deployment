@@ -1,0 +1,63 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.98kB 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.12-slim-bookworm
+#2 DONE 1.4s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 650B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 2.43kB 0.0s done
+#4 DONE 0.0s
+
+#5 [builder 1/5] FROM docker.io/library/python:3.12-slim-bookworm@sha256:782412e85d0f0984994c290652577d4018aff08145c85b262bb63dc0c7522254
+#5 resolve docker.io/library/python:3.12-slim-bookworm@sha256:782412e85d0f0984994c290652577d4018aff08145c85b262bb63dc0c7522254 0.0s done
+#5 DONE 0.0s
+
+#6 [builder 2/5] WORKDIR /build
+#6 CACHED
+
+#7 [builder 4/5] COPY requirements.txt ./requirements.txt
+#7 CACHED
+
+#8 [runtime 2/7] WORKDIR /app
+#8 CACHED
+
+#9 [builder 3/5] RUN python -m venv /opt/venv
+#9 CACHED
+
+#10 [builder 5/5] RUN python -m pip install     --no-cache-dir     --no-compile     --requirement requirements.txt
+#10 CACHED
+
+#11 [runtime 3/7] RUN groupadd --gid "10001" app     && useradd         --uid "10001"         --gid "10001"         --create-home         --no-log-init         --shell /usr/sbin/nologin         app     && chown app:app /app
+#11 CACHED
+
+#12 [runtime 4/7] COPY --from=builder /opt/venv /opt/venv
+#12 CACHED
+
+#13 [runtime 5/7] COPY --chown=app:app app ./app
+#13 DONE 0.1s
+
+#14 [runtime 6/7] COPY --chown=app:app alembic ./alembic
+#14 DONE 0.1s
+
+#15 [runtime 7/7] COPY --chown=app:app alembic.ini ./alembic.ini
+#15 DONE 0.0s
+
+#16 exporting to image
+#16 exporting layers 0.1s done
+#16 exporting manifest sha256:22527f24ac510bdcd5b8b250190e7c205c56e9c89699d614cf5e56280f0a9fb0 0.0s done
+#16 exporting config sha256:8e213d6b221143bd3caee5403cb5116cbb70721b50fe0b8749c486d5126949cb
+#16 exporting config sha256:8e213d6b221143bd3caee5403cb5116cbb70721b50fe0b8749c486d5126949cb 0.0s done
+#16 exporting attestation manifest sha256:97ab1c826266a50e2c40bb459c5f713d2b6d169e6055ef8bf20c62e40be58589 0.0s done
+#16 exporting manifest list sha256:1bbc4286a4828486fdde13d066e127490171d32425856c1a3bd3eb0815f0a851 0.0s done
+#16 naming to docker.io/library/meeps-users-posts-api:week15-preflight done
+#16 unpacking to docker.io/library/meeps-users-posts-api:week15-preflight 0.1s done
+#16 DONE 0.3s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/u1mhnbuooly9eisrl4d4f1aum

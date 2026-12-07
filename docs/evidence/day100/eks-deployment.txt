@@ -1,0 +1,155 @@
+DAY 100 — EKS INFRASTRUCTURE DEPLOYMENT
+
+=== DEPLOYMENT START ===
+2026-11-24T20:07:43Z
+
+=== DEPLOYED RESOURCE CONFIGURATION ===
+
+| Resource                          | Configuration                                           |
+|-----------------------------------|---------------------------------------------------------|
+| Region                            | eu-west-2                                               |
+| VPC                               | 10.60.0.0/16                                            |
+| Availability Zones                | 2: eu-west-2a and eu-west-2b                            |
+| Public ALB subnets                | 2                                                       |
+| Private EKS subnets               | 2                                                       |
+| Isolated RDS subnets              | 2                                                       |
+| NAT Gateway                       | 1                                                       |
+| EKS cluster                       | meeps-eks-helm-dev-eks                                  |
+| Kubernetes                        | 1.36                                                    |
+| Managed node group                | meeps-eks-helm-dev-ng                                   |
+| Worker nodes                      | 2 x t3.small                                            |
+| Node storage                      | 30 GiB encrypted GP3 per node                           |
+| Managed add-ons                   | 4: vpc-cni, coredns, kube-proxy, eks-pod-identity-agent |
+| Authentication                    | API access entries                                      |
+| Control-plane logging             | All five log types enabled                              |
+| Existing ECR                      | Reused, not recreated                                   |
+| Initial planned Terraform creates | 42                                                      |
+| Current Terraform-managed total   | 42 resource instances                                   |
+
+The worker instance type changed from the originally planned t3.medium to
+t3.small during recovery to satisfy the account's Free Tier restrictions.
+
+No RDS instance, ALB, or application workload was created by this Terraform
+checkpoint. Their subnet preparation is included in the network resources.
+
+=== === TERRAFORM APPLY RESULT === ===
+
+Total managed resource instances: 42
+Inventory checked at: 2026-11-25T18:32:22Z
+Source: read-only remote Terraform state, serial 14.
+Data sources excluded from the deployed-resource total: 9.
+
+Breakdown:
+- Network: 21
+- EKS IAM: 8
+- EKS control plane: 4
+- EKS compute and add-ons: 9
+
+Full inventory (each for_each/count instance is a separate managed resource):
+module.eks_compute.aws_eks_addon.coredns
+module.eks_compute.aws_eks_addon.kube_proxy
+module.eks_compute.aws_eks_addon.pod_identity_agent
+module.eks_compute.aws_eks_addon.vpc_cni
+module.eks_compute.aws_eks_node_group.this
+module.eks_compute.aws_iam_openid_connect_provider.cluster
+module.eks_compute.aws_iam_role.vpc_cni
+module.eks_compute.aws_iam_role_policy_attachment.vpc_cni
+module.eks_compute.aws_launch_template.nodes
+module.eks_control_plane.aws_cloudwatch_log_group.control_plane
+module.eks_control_plane.aws_eks_access_entry.administrator
+module.eks_control_plane.aws_eks_access_policy_association.administrator
+module.eks_control_plane.aws_eks_cluster.this
+module.eks_iam.aws_iam_policy.administrator_aws_access
+module.eks_iam.aws_iam_role.administrator
+module.eks_iam.aws_iam_role.cluster
+module.eks_iam.aws_iam_role.node
+module.eks_iam.aws_iam_role_policy_attachment.administrator_aws_access
+module.eks_iam.aws_iam_role_policy_attachment.cluster_policy
+module.eks_iam.aws_iam_role_policy_attachment.node_ecr_pull
+module.eks_iam.aws_iam_role_policy_attachment.node_worker
+module.network.aws_eip.nat
+module.network.aws_internet_gateway.this
+module.network.aws_nat_gateway.this
+module.network.aws_route.private_eks_default_ipv4
+module.network.aws_route.public_default_ipv4
+module.network.aws_route_table.private_eks
+module.network.aws_route_table.private_rds
+module.network.aws_route_table.public
+module.network.aws_route_table_association.private_eks["eu-west-2a"]
+module.network.aws_route_table_association.private_eks["eu-west-2b"]
+module.network.aws_route_table_association.private_rds["eu-west-2a"]
+module.network.aws_route_table_association.private_rds["eu-west-2b"]
+module.network.aws_route_table_association.public["eu-west-2a"]
+module.network.aws_route_table_association.public["eu-west-2b"]
+module.network.aws_subnet.private_eks["eu-west-2a"]
+module.network.aws_subnet.private_eks["eu-west-2b"]
+module.network.aws_subnet.private_rds["eu-west-2a"]
+module.network.aws_subnet.private_rds["eu-west-2b"]
+module.network.aws_subnet.public["eu-west-2a"]
+module.network.aws_subnet.public["eu-west-2b"]
+module.network.aws_vpc.this
+
+
+=== EKS CLUSTER ===
+-------------------------------------------------
+|                DescribeCluster                |
++-------------------------+---------+-----------+
+|          Name           | Status  |  Version  |
++-------------------------+---------+-----------+
+|  meeps-eks-helm-dev-eks |  ACTIVE |  1.36     |
++-------------------------+---------+-----------+
+
+=== KUBERNETES CONTEXT ===
+meeps-eks-helm-dev
+
+=== ADMINISTRATOR AUTHORIZATION ===
+yes
+
+=== WORKER NODES ===
+NAME                                        STATUS   ROLES    AGE   VERSION               ZONE         INSTANCE-TYPE
+ip-10-60-22-13.eu-west-2.compute.internal   Ready    <none>   14h   v1.36.5-eks-9adbfea   eu-west-2a   t3.small
+ip-10-60-45-12.eu-west-2.compute.internal   Ready    <none>   14h   v1.36.5-eks-9adbfea   eu-west-2b   t3.small
+
+=== SYSTEM PODS ===
+NAME                           READY   STATUS    RESTARTS   AGE
+aws-node-xf9w7                 2/2     Running   0          14h
+aws-node-xmnkn                 2/2     Running   0          14h
+coredns-7f9cb89577-47s5d       1/1     Running   0          14h
+coredns-7f9cb89577-76jtk       1/1     Running   0          14h
+eks-pod-identity-agent-7c4bm   1/1     Running   0          14h
+eks-pod-identity-agent-bz47p   1/1     Running   0          14h
+kube-proxy-5r4cl               1/1     Running   0          14h
+kube-proxy-hh7rh               1/1     Running   0          14h
+
+=== MANAGED ADD-ONS ===
+----------------------------------------------
+|                DescribeAddon               |
++----------+---------+-----------------------+
+|   Name   | Status  |        Version        |
++----------+---------+-----------------------+
+|  vpc-cni |  ACTIVE |  v1.22.4-eksbuild.14  |
++----------+---------+-----------------------+
+----------------------------------------------
+|                DescribeAddon               |
++----------+---------+-----------------------+
+|   Name   | Status  |        Version        |
++----------+---------+-----------------------+
+|  coredns |  ACTIVE |  v1.14.7-eksbuild.35  |
++----------+---------+-----------------------+
+-------------------------------------------------
+|                 DescribeAddon                 |
++-------------+---------+-----------------------+
+|    Name     | Status  |        Version        |
++-------------+---------+-----------------------+
+|  kube-proxy |  ACTIVE |  v1.36.0-eksbuild.65  |
++-------------+---------+-----------------------+
+-----------------------------------------------------------
+|                      DescribeAddon                      |
++-------------------------+---------+---------------------+
+|          Name           | Status  |       Version       |
++-------------------------+---------+---------------------+
+|  eks-pod-identity-agent |  ACTIVE |  v1.4.1-eksbuild.3  |
++-------------------------+---------+---------------------+
+
+=== VERIFICATION DATE ===
+Wed Nov 25 14:56:39 UTC 2026

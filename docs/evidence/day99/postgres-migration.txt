@@ -1,0 +1,10 @@
+ Container meeps-week15-preflight-db-1 Running 
+ Container meeps-week15-preflight-db-1 Waiting 
+ Container meeps-week15-preflight-db-1 Healthy 
+ Container meeps-week15-preflight-migrate-run-7c2051131a7c Creating 
+ Container meeps-week15-preflight-migrate-run-7c2051131a7c Created 
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 5d615fbb68ce, create users and posts
+INFO  [alembic.runtime.migration] Running upgrade 5d615fbb68ce -> 5b41ee61cc77, preserve the users and posts schema
+INFO  [alembic.runtime.migration] Running upgrade 5b41ee61cc77 -> 8a9f3c2d1e70, repair the users and posts schema

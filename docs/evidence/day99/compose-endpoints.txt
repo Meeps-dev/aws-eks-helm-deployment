@@ -1,0 +1,8 @@
+=== ROOT ===
+{"status":"API is running"}
+
+=== HEALTH ===
+{"status":"healthy"}
+
+=== READINESS ===
+{"status":"ready"}

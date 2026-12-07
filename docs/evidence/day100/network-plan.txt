@@ -1,0 +1,38 @@
+DAY 100 — NETWORK AND ECR PLAN
+
+Network:
+- VPC CIDR: 10.60.0.0/16
+- Availability Zones: eu-west-2a, eu-west-2b
+- Public ALB subnets: 2
+- Private EKS subnets: 2
+- Isolated private RDS subnets: 2
+- Internet Gateway: planned
+- Temporary zonal NAT Gateway: planned
+- Elastic IP: planned
+- Public route table: planned
+- Private EKS route table: planned
+- Isolated RDS route table: planned
+
+Subnet discovery:
+- Public ALB subnet tags: configured
+- Private load-balancer subnet tags: configured
+- RDS subnets excluded from Kubernetes discovery
+
+ECR:
+- Existing repository reused through a Terraform data source
+- Terraform ownership transfer: no
+- Immutable tags: verified
+- AES-256 encryption: verified
+- Scan on push: verified
+- Lifecycle policy: verified
+
+Terraform:
+- Format check: passed
+- Validation: passed
+- Managed resources to create: 21
+- Managed resources to change: 0
+- Managed resources to destroy: 0
+- Network-only plan: confirmed
+- Terraform apply executed: no
+
+FINAL RESULT: NETWORK_AND_ECR_PLAN_PASSED

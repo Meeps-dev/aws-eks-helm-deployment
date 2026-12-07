@@ -1,0 +1,99 @@
+DAY 105 — CHECKPOINT 3: HELM ROLLOUT FAILURE AND RECOVERY
+Outcome: FUNCTIONAL EXIT CRITERIA VERIFIED AFTER MANUAL RECOVERY
+Final runtime verification UTC: 2026-12-06T16:36:00.932746+00:00
+Evidence consolidated UTC: 2026-12-06T17:21:54.633926+00:00
+Scope: Existing development workload with synthetic data.
+MEEPS_EKS_AUTO_REFRESH=1
+
+=== AUTHORIZATION AND PREPARATION ===
+The protected OCI index and Linux AMD64 manifest were verified against ECR.
+Current existing scan results and primary-source vulnerability advisories
+were reviewed, with current Pod security metadata checked separately.
+The operator accepted the six recorded residual CVEs for the original
+restricted drill until 2026-12-06T14:00:00Z.
+After that window expired, a separate operator approval covered only
+operator access repair and final verification until 2026-12-06T18:00:00Z.
+No new fault was introduced under the later approval.
+See helm-image-security-review.txt for exact digests, findings and scopes.
+
+The all-zero SHA-256 image digest was syntactically valid and ECR returned
+ImageNotFoundException for it. Authentication or network errors were not
+treated as proof of absence.
+The frozen chart reproduced the stored release manifest. The protected
+baseline changed only the operator CIDR; the intentional fault changed
+only the API container image. No Jobs or hooks were present.
+All 62 focused offline drill tests passed before live execution.
+
+=== HELM REVISION HISTORY ===
+7  Starting deployed release.
+8  Healthy protected baseline, retaining the corrected operator allowlist.
+9  Intentional invalid-image upgrade: failed readiness timeout.
+10 Explicit emergency rollback to protected revision 8: deployed.
+11 Healthy operator-access configuration update only: final deployed release.
+
+=== OBSERVED FAILURE ===
+FAILED_HELM_REVISION: 9
+Helm reported the Deployment not ready, Updated: 1/2, then exceeded its
+three-minute readiness deadline.
+The surge Pod was Pending with CONTAINER_WAITING_REASON: ErrImagePull.
+Its kubelet message reported registry HTTP 403 Forbidden on the image HEAD
+request. ECR independently proved the configured digest absent; the kubelet
+message was not a registry 404 and does not isolate absence from pull
+authorization behavior. Further registry authorization diagnosis is separate.
+Pod descriptions, events, failed release configuration and history were saved.
+TWO_EXISTING_READY_REPLICAS_RETAINED
+INTENTIONAL_IMAGE_PULL_FAILURE_CONFIRMED
+
+During the recorded sampling period, 11:37:29–11:41:46 UTC, all 60 sampled
+readiness requests succeeded. This is not an uninterrupted-availability
+claim for the later unsampled interval.
+
+=== INTERRUPTED RECOVERY AND EXPLICIT ROLLBACK ===
+The original guarded runner exited with failure. Kubernetes API, DNS and
+AWS sign-in connectivity errors prevented its automatic recovery attempt.
+Its original STOP and RECOVERY_FAILED evidence remains unchanged.
+After access returned, recovery-only execution checked that revision 9
+still contained this drill's exact bad values and manifest. It explicitly
+rolled back to revision 8, producing deployed revision 10.
+ORIGINAL_RELEASE_CONFIGURATION_RESTORED
+HELM_ROLLBACK_RECOVERY_PASSED
+
+Emergency recovery completed UTC: 2026-12-06T16:22:08.105925+00:00
+The protected application allowlist was retained during this recovery.
+The subsequently approved access-only change updated the current operator
+/32 and persisted it in healthy revision 11. The recovered image and Pod
+template were unchanged; no second failed rollout was run.
+
+=== VERIFIED FINAL RUNTIME ===
+FINAL_HELM_REVISION: 11
+Runtime API version: 1.0.1, matching the actual baseline.
+VALID_IMAGE_RESTORED
+The original two Pod UIDs, addresses, image references and restart counts
+were preserved. Both containers were ready with zero restarts, and their
+ALB readiness gates were ready.
+SERVICE_READY_ENDPOINTS: 2
+HEALTHY_ALB_TARGETS: 2/2
+Ready endpoints and healthy IP:8000 targets matched the application Pods.
+GRACEFUL_SHUTDOWN_PROTECTION_RETAINED
+PreStop remained 40 seconds; termination grace remained 90 seconds.
+The three required external readiness probes returned HTTP 200 and
+{"status":"ready"}.
+EXTERNAL_HTTP_200_PROBES: 3/3
+Exact saved Day 104 user 4 and post 3 records were verified from both Pods
+and through the external API before and after recovery.
+EXTERNAL_APPLICATION_RECOVERY_PASSED
+IMAGE_FAILURE_RUNTIME_RECOVERY_PASSED
+
+=== EVIDENCE INTEGRITY AND LIMITATIONS ===
+Detailed captures remain private under .git/day105/image-pull/.
+The initial runner failure, emergency recovery and later limited
+verification are separate records. Original logs were not rewritten.
+This consolidated functional result does not claim the original runner
+completed successfully or that availability was continuous across the
+control-plane connectivity gap. It does not establish the outstanding
+Day 104 version-rollback availability result.
+The CVEs remain unremediated. The latest approval is restricted to access
+repair and verification and expires 2026-12-06T18:00:00Z (19:00 WAT).
+
+HELM_FAILURE_EVIDENCE_CAPTURED
+HELM_IMAGE_FAILURE_DRILL_PASSED

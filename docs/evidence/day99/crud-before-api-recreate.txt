@@ -1,0 +1,5 @@
+CRUD_BEFORE_RECREATE_PASSED
+User ID: 1
+User email: week15-5e74c0142547@example.com
+Post ID: 2
+Post title: Week 15 persistence post 5e74c0142547

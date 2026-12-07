@@ -1,0 +1,84 @@
+DAY 105 — FINAL AWS VERIFICATION
+Recorded UTC: Mon Dec  7 03:57:39 UTC 2026
+Region: eu-north-1
+
+=== RESOURCE CLEANUP ===
+OBSERVED_UTC: 2026-12-07T03:52:41.472436+00:00
+DESTINATION_ACCOUNT_AND_REGION_VERIFIED
+REMAINING_TERRAFORM_MANAGED_RESOURCES: 0
+DESTINATION_BACKEND_VERIFIED
+TERRAFORM_STATE_LINEAGE_VERIFIED
+FINAL_TERRAFORM_STATE_EMPTY
+PROJECT_EKS_CLUSTERS: 0
+PROJECT_RDS_INSTANCES: 0
+PROJECT_ALBS: 0
+PROJECT_TARGET_GROUPS: 0
+ACTIVE_PROJECT_NAT_GATEWAYS: 0
+PROJECT_VPCS: 0
+PROJECT_SUBNETS: 0
+PROJECT_ROUTE_TABLES: 0
+PROJECT_SECURITY_GROUPS: 0
+PROJECT_ENIS: 0
+NON_TERMINATED_PROJECT_INSTANCES: 0
+RETAINED_WORKER_VOLUMES: 0
+PROJECT_ELASTIC_IPS: 0
+PROJECT_INTERNET_GATEWAYS: 0
+PROJECT_ECR_REPOSITORIES: 0
+PROJECT_EKS_LOG_GROUPS: 0
+REMAINING_PROJECT_IAM_ROLES: 0
+REMAINING_PROJECT_IAM_POLICIES: 0
+REMAINING_PROJECT_INSTANCE_PROFILES: 0
+REMAINING_PROJECT_OIDC_PROVIDERS: 0
+PROJECT_COMPUTE_NETWORK_AND_IAM_CLEANUP_VERIFIED
+
+=== RETAINED RESOURCES ===
+OBSERVED_UTC: 2026-12-07T03:52:41.473066+00:00
+APPLICATION_SECRET: SCHEDULED_FOR_DELETION
+ADMINISTRATOR_SECRET: ABSENT
+DATABASE_SECRET_CLEANUP_VERIFIED
+RETAINED_MANUAL_BACKUP: AVAILABLE_ENCRYPTED_PRIVATE
+BACKUP_KMS_KEY: ENABLED
+ACTUAL_TLS_DATA_AND_TEMPORARY_CLEANUP_EVIDENCE_VERIFIED
+TEMPORARY_RESTORE: ABSENT
+STATE_BACKEND: EXPECTED_OWNER_VERSIONED_ENCRYPTED_PRIVATE_WITH_STATE_KEY
+RETAINED_SNAPSHOT_AND_STATE_STORAGE_MAY_CONTINUE_TO_INCUR_COST
+RETAINED_RESOURCE_CONTROLS_VERIFIED
+
+=== FINAL BILLING REVIEW ===
+FINAL AWS BILLING AND CREDIT REVIEW
+Observed UTC: 2026-12-07T03:45:50.715247+00:00
+Capture completed UTC: 2026-12-07T03:45:59.662284+00:00
+Destination identity: VERIFIED
+Cost scope: ACCOUNT-WIDE, ALL REGIONS
+Billing API region: us-east-1
+Cost period: 2026-12-01 inclusive to 2026-12-07 exclusive; current UTC day excluded.
+Granularity: MONTHLY; metric: UnblendedCost; grouping: RECORD_TYPE.
+Returned period Estimated flag: TRUE
+Usage before credits USD: 24.8339495861
+Applied credits USD: -24.8339495971
+Refunds USD: 0
+Fees USD: 0
+Tax USD: 0
+Net unblended cost USD: -0.0000000110; rounded to cents: 0.00
+Account plan: FREE / ACTIVE
+Remaining account-plan credits USD: 113.113767
+ACCOUNT-PLAN expiration UTC: 2027-06-01T22:55:12.100000+00:00
+ACCOUNT-PLAN expiration WAT: 2027-06-01T23:55:12.100000+01:00
+Individual promotional-credit expiration: UNVERIFIED; the plan-state API does not establish it.
+Destination budget count: 0
+Budget alerts: OUTSTANDING financial-control improvement before the next AWS deployment; no budget created.
+Retained RDS manual snapshot: possible continuing storage charges.
+Retained S3 Terraform backend: possible storage, object-version, and request charges.
+ECR storage can incur charges only if repository/images were intentionally retained; this capture does not inventory resources.
+Cost Explorer is an estimated billing observation; data can lag, and current-day charges are excluded.
+Final settled charges: PENDING billing refresh; revisit the Billing Dashboard after data refreshes.
+Credits offset eligible usage; zero net cost is not a spending cap or a guarantee of zero future charges.
+No budgets, billing plans, notifications, infrastructure, or account settings were changed.
+FINAL_COST_OBSERVATION_CAPTURED
+
+Application HTTPS: deferred.
+Ingress health-check drill: not executed.
+London source-account cleanup: unverified.
+Final settled AWS charges: pending billing refresh.
+
+FINAL_STOCKHOLM_AWS_VERIFICATION_CAPTURED

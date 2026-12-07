@@ -1,0 +1,89 @@
+apiVersion: v1
+data:
+  DATABASE_SECRET_FILE: /mnt/secrets-store/database.json
+kind: ConfigMap
+metadata:
+  labels:
+    app.kubernetes.io/managed-by: Kustomize
+    app.kubernetes.io/part-of: meeps-platform
+    environment: dev
+  name: meeps-api-config-hfmf6th4b7
+  namespace: meeps-dev
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  labels:
+    app.kubernetes.io/managed-by: Kustomize
+    app.kubernetes.io/part-of: meeps-platform
+    environment: dev
+  name: meeps-api-migration
+  namespace: meeps-dev
+spec:
+  activeDeadlineSeconds: 300
+  backoffLimit: 0
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/component: migration
+        app.kubernetes.io/instance: meeps-api
+        app.kubernetes.io/managed-by: Kustomize
+        app.kubernetes.io/name: meeps-api
+        app.kubernetes.io/part-of: meeps-platform
+        environment: dev
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - args:
+        - upgrade
+        - head
+        command:
+        - python
+        - -m
+        - alembic
+        envFrom:
+        - configMapRef:
+            name: meeps-api-config-hfmf6th4b7
+        image: example.invalid/meeps-users-posts-api@sha256:242f5ed5b00375328d72896b117abed382ce664ecaa9a0f1dbc9177dd169df7f
+        imagePullPolicy: IfNotPresent
+        name: alembic
+        resources:
+          limits:
+            cpu: 500m
+            memory: 512Mi
+          requests:
+            cpu: 100m
+            memory: 128Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          readOnlyRootFilesystem: true
+        volumeMounts:
+        - mountPath: /mnt/secrets-store
+          name: application-secrets
+          readOnly: true
+        - mountPath: /tmp
+          name: temporary
+      nodeSelector:
+        kubernetes.io/arch: amd64
+        kubernetes.io/os: linux
+      restartPolicy: Never
+      securityContext:
+        runAsGroup: 10001
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      serviceAccountName: meeps-api
+      terminationGracePeriodSeconds: 30
+      volumes:
+      - csi:
+          driver: secrets-store.csi.k8s.io
+          readOnly: true
+          volumeAttributes:
+            secretProviderClass: meeps-api-database
+        name: application-secrets
+      - emptyDir: {}
+        name: temporary
